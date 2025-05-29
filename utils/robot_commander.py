@@ -1,0 +1,448 @@
+from enum import Enum
+import io
+import math
+from multiprocessing import Queue
+from queue import Empty
+import threading
+import time
+import os
+from pynput import keyboard
+import cv2
+import numpy as np
+import utils.general_utils as general_utils
+from utils.gestures import Actions, Gestures, GesturesMapping
+from controller.abs.robot_wrapper import RobotWrapper
+import utils.generate_trajectory as generate_trajectory
+from PIL import Image
+
+
+gesture_trajectory_mapping = {}
+
+# Flight modes for command interpretation
+class FlightState(Enum):
+    BASIC_COMMANDS = 1
+    FUNCTION_LEVEL = 2
+    BUSY = 3
+
+# ───── Image Processing ─────
+
+def adjust_exposure(img, alpha=1.0, beta=0):
+    """Adjust brightness and contrast."""
+    return cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
+
+def sharpen_image(img):
+    """Apply sharpening filter."""
+    # Define a sharpening kernel
+    kernel = np.array([[0, -1, 0],
+                       [-1, 5, -1],
+                       [0, -1, 0]])
+    
+    # Apply the sharpening filter
+    return cv2.filter2D(img, -1, kernel)
+
+# ───── Keyboard Handling ─────
+
+def on_press(drone: RobotWrapper, key):
+        """Stop execution when 'w' is pressed."""
+        try:
+            if key.char == 'w':
+                print("You pressed 'w'. The loop has ended.")
+                drone.set_running(False)
+                return False 
+        except AttributeError:
+            pass
+
+# ───── Flask MJPEG Streaming ─────
+
+def start_mjpeg_server(drone: RobotWrapper, port=5000):
+    """Start MJPEG video stream server using Flask."""
+    from flask import Flask, Response
+
+    app = Flask(__name__)
+    reader = drone.get_frame_reader()
+
+    def mjpeg_generator():
+        while True:
+            frame = reader.frame
+            if frame is None:
+                time.sleep(0.02)
+                continue
+            rgb = frame[..., ::-1]
+            img = Image.fromarray(rgb)
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=85)
+            jpg = buf.getvalue()
+            yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n")
+            time.sleep(1 / 30)
+
+    @app.route("/")
+    def root():
+        return "<h2>Tello live feed</h2><img src='/video_feed' width='640'>"
+
+    @app.route("/video_feed")
+    def video_feed():
+        return Response(mjpeg_generator(), mimetype="multipart/x-mixed-replace; boundary=frame")
+
+    def run_flask():
+        print(f"[Web] MJPEG server started on http://localhost:{port}/video_feed")
+        app.run(host="0.0.0.0", port=port, threaded=True)
+
+    threading.Thread(target=run_flask, daemon=True).start()
+
+# ───── Gesture Handlers ─────
+
+def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result_queue: Queue):
+    """Handles gestures in BASIC_COMMANDS mode."""
+    translated_command = GesturesMapping.basic_translate_gesture(gesture_command)
+
+    if translated_command == Actions.TAKE_OFF:
+        print('[BASIC_COMMANDS] Takeoff command received')
+        if drone.get_move_enable():
+            drone.takeoff(0.8, 4.5)
+        time.sleep(4.5)
+        drone.set_is_flying(True)
+
+    elif translated_command == Actions.LAND:
+        print('[BASIC_COMMANDS] Land command received')
+        if drone.get_move_enable():
+            drone.land(0.0, 4.5)  # Land smoothly
+        time.sleep(4.5)
+        drone.set_is_flying(False)
+
+    elif translated_command == Actions.RECORD_TRAJECTORY:
+        print('[BASIC_COMMANDS] Record trajectory command received')
+        print('Waiting for 1 parameter (gesture to associate to this new trajectory)...')
+        try:
+            #read new gesture to associate
+            timeout_duration = 5
+            start_time = time.time()
+            new_traj_gesture = result_queue.get(timeout=timeout_duration)
+            while (new_traj_gesture == Gestures.POINTING_UP or new_traj_gesture == Gestures.NONE or new_traj_gesture == Gestures.I_LOVE_YOU): #new gesture must be different than the command that takes it as parameter.
+                elapsed_time = time.time() - start_time
+                if elapsed_time > timeout_duration:
+                    print("Gesture selection timed out!")
+                    new_traj_gesture = None
+                    break
+                new_traj_gesture = result_queue.get(timeout=timeout_duration - elapsed_time)
+
+            #record new trajectory
+            if new_traj_gesture:
+                dataTraj = []
+                print(f'New trajectory will be associated with this gesture: {new_traj_gesture}')
+                
+                if drone.get_move_enable() and drone.get_is_flying():
+                    drone.land(height=0.0, duration=4.5)
+                    drone.set_is_flying(False)
+                time.sleep(6.0)
+                recDuration_s = 15
+                drone.record_trajectory(recDuration_s)
+                general_utils.run_command('python3 utils/generate_trajectory.py assets/my_timed_waypoints_yaw.csv assets/traj.csv --pieces 5')
+                print('New trajectory recorded')
+                print('uploading trajectory...')
+                header, dataTraj = general_utils.import_csv('traj.csv')
+                gesture_trajectory_mapping.update({new_traj_gesture : dataTraj})
+                print(f'DICTIONARY: {gesture_trajectory_mapping}')
+                drone.sound_effect(7)
+            else:
+                print('No gesture received')
+                drone.no_motion(duration=0.4)
+            
+        except Empty:
+            print("No gesture received in the given timeout period.")
+            drone.no_motion(duration=0.4)
+
+        time.sleep(3.0)
+
+    elif translated_command == Actions.START_TRAJECTORY:
+        print('[BASIC_COMMANDS] Start trajectory command received')
+        print('Waiting for 1 parameter (the trajectory you want to run)...')
+        try:
+            #read new gesture to associate
+            timeout_duration = 5
+            start_time = time.time()
+            selected_traj_gesture = result_queue.get(timeout=timeout_duration)
+            while (selected_traj_gesture == Gestures.I_LOVE_YOU or selected_traj_gesture == Gestures.NONE): #new gesture must be different than the command that takes it as parameter.
+                elapsed_time = time.time() - start_time
+                if elapsed_time > timeout_duration:
+                    print("Trajectory selection timed out!")
+                    selected_traj_gesture = None
+                    break
+                selected_traj_gesture = result_queue.get(timeout=timeout_duration - elapsed_time)
+            print(f'Gesture: {selected_traj_gesture} received. Looking if corresponding trajectory exists')
+
+            if selected_traj_gesture in gesture_trajectory_mapping:
+                print('Associated trajectory exists. Uploading to cf...')
+                trajectory_id = 1 #for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie.
+                traj = gesture_trajectory_mapping[selected_traj_gesture]
+                duration = drone.upload_trajectory(trajectory_id, traj) #duration=around 15s
+                print('Done! duration: ',duration)
+                drone.run_sequence(trajectory_id=1, duration=duration)
+                time.sleep(duration)
+            else:
+                print('Invalid gesture. No corresponding trajectory associated')
+                drone.no_motion(duration=0.4)
+        except Empty:
+            print("No gesture received in the given timeout period.")
+            drone.no_motion(duration=0.4)
+
+    elif translated_command == Actions.VICTORY:
+        print('[BASIC_COMMANDS] Victory gesture received')
+        # Add custom logic for victory gesture (✌️)
+        drone.sound_effect(4)
+        drone.victory_motion()
+        time.sleep(3)
+
+def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event):
+    """Handles gestures in FUNCTION_MODE mode."""
+    translated_command = GesturesMapping.function_translate_gesture(gesture_command)
+
+    if translated_command == Actions.SEARCH_TRAJECTORY:
+        print('[FUNCTION MODE] Searching trajectory...')
+        # Implement search trajectory logic
+        print('Waiting for parameters...')
+        params = []
+        # Parameter 1 - gesture. Note: it must be in the dictionary of gesture-traj already recorded
+        print('waiting for param1')
+        time.sleep(1.0)
+        param_value = 3
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        param_value = 6
+        drone.sound_effect(param_value)
+        last = Gestures.NONE
+        t = time.time()
+        while not result_gesture_queue.empty():
+            last = result_gesture_queue.get_nowait()
+        print(time.time()-t)
+        selected_traj = None
+        if last != Gestures.NONE and last != Gestures.I_LOVE_YOU and last != Gestures.POINTING_UP:
+            if last in gesture_trajectory_mapping:
+                print(f'Successfully selected {last} gesture. The corresponding trajectory exists.')
+                selected_traj = gesture_trajectory_mapping[last]
+                params.append(last)
+            else:
+                print('The Gesture set as param1 has no correponding trajectory recorded')
+                drone.no_motion()
+                return
+        else:
+            print('Invalid gesture (it cannot be: None, ILoveYou, Pointing_Up)')
+            return       
+        
+        time.sleep(1.0)
+
+        # Parameter 2. Note: if you are here, then the param1 is valid
+        print('Waiting for param2')
+        param_value = 3
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        param_value = 6
+        drone.sound_effect(param_value)
+        print(result_object_queue.qsize())
+        obj_detection_event.set()
+        print('Show the object to the camera... You have 2 seconds')
+        time.sleep(2.0) #the object must be show to the camera in 2 seconds.
+        obj_detection_event.clear()
+        print(result_object_queue.qsize())
+        detected_object_list = []
+        if result_object_queue.empty():
+            print('No object detected.')
+            drone.no_motion()
+            return
+        else:
+            while not result_object_queue.empty():
+                detected_object_list.append(result_object_queue.get_nowait())
+
+            print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
+            selected_object = None
+            min_distance = float('inf')
+
+            for detected_object in detected_object_list:
+                # Calculate the center of the bounding box
+                bbox_origin_x = detected_object.bounding_box.origin_x
+                bbox_origin_y = detected_object.bounding_box.origin_y
+                bbox_width = detected_object.bounding_box.width
+                bbox_height = detected_object.bounding_box.height
+                
+                center_bbox_x = bbox_origin_x + bbox_width / 2
+                center_bbox_y = bbox_origin_y + bbox_height / 2
+
+                # calculate distance from the center of the screen
+                distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
+                print(f'Object {detected_object.categories[0].category_name}: Distance from the center: {distance}')
+
+                # Check if this object is the closer to the center respect to the others
+                if distance < min_distance:
+                    min_distance = distance
+                    selected_object = detected_object
+
+            if selected_object:
+                print(f'Selected object is the one closest to the center: {selected_object.categories[0].category_name}')
+                print(f'Bounding box: x={selected_object.bounding_box.origin_x}, y={selected_object.bounding_box.origin_y}, width={selected_object.bounding_box.width}, height={selected_object.bounding_box.height}')
+                obj_to_find = selected_object.categories[0].category_name
+                params.append(obj_to_find)
+                print(f'Executing the action SearchTraj({params})')
+                trajectory_id=1
+                duration = drone.upload_trajectory(trajectory_id, selected_traj) #duration=around 15s
+                print('Uploading done! duration: ', duration)
+                print('Starting executing trajectory...')
+                drone.run_sequence(trajectory_id=1, duration=duration)
+                time.sleep(4.0)
+                
+                timeout_duration = duration
+                start_time = time.time()
+                obj_detection_event.set()
+                obj_found = False
+                while (time.time()-start_time) < timeout_duration and not obj_found:
+                    if not result_object_queue.empty():
+                        detection= result_object_queue.get(timeout_duration - (time.time()- start_time)) #TODO check again this parameters/ maybe also get_nowait works
+                        detected_obj = detection.categories[0].category_name
+                        print(f'Found this object: {detected_obj}')
+                        if detected_obj == obj_to_find:
+                            obj_found = True
+                            print(f'Object you were looking for: {obj_to_find} found. Interrupting the trajectory')
+                            if drone.move_enable:
+                                drone.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
+                            time.sleep(4.0)
+                            drone.victory_motion()
+                            break
+                if not obj_found:
+                    if drone.move_enable:
+                        drone.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
+                        time.sleep(4.0)
+                    print(f'Obj {obj_to_find} not found in the whole trajectory')
+                    drone.no_motion()
+
+            else: # It should not go inside here, because at this point at least 1 object must be selected.
+                print('No object was selected. Shouldn t see this print')
+                drone.no_motion()
+                return
+
+    elif translated_command == Actions.TAKE_PHOTO:
+        print('[FUNCTION MODE] take_photo command received')
+        # Implement take_photo logic
+        print('Waiting for parameters...')
+        params = []
+        #parameter 1 - gesture. note: it must be in the dictionary of gesture-traj already recorded
+        print('waiting for param1')
+        time.sleep(1.0)
+        param_value = 3
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        param_value = 6
+        drone.sound_effect(param_value)
+        last = Gestures.NONE
+        t = time.time()
+        while not result_gesture_queue.empty():
+            last = result_gesture_queue.get_nowait()
+        print(time.time()-t)
+        selected_traj = None
+        if last != Gestures.NONE and last != Gestures.I_LOVE_YOU and last != Gestures.POINTING_UP:
+            if last in drone.gesture_trajectory_mapping:
+                print(f'Successfully selected {last} gesture. The corresponding trajectory exists.')
+                selected_traj = drone.gesture_trajectory_mapping[last]
+                params.append(last)
+            else:
+                print('The Gesture set as param1 has no correponding trajectory recorded')
+                drone.no_motion()
+                return
+        else:
+            print('Invalid gesture (it cannot be: None, ILoveYou, Pointing_Up)')
+            return       
+        
+        time.sleep(1.0)
+        print(f'Executing the action SearchTraj({params})')
+        trajectory_id=1
+        duration = drone.upload_trajectory(trajectory_id, selected_traj) #duration=around 15s
+        print('Done! duration: ',duration)
+        print('Starting executing trajectory...')
+        drone.run_sequence(trajectory_id=1, duration=duration)
+        time.sleep(duration)
+
+    elif translated_command == Actions.NOT_DEFINED:
+        print('[FUNCTION MODE] A command not defined yet')
+        # Implement custom actions specific to FUNCTION_LEVEL
+        #time.sleep(10.0)
+
+# ───── Drone Main Command Loop ─────
+
+def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event: Queue, drone: RobotWrapper, stream1_queue: Queue, stream2_queue: Queue):
+    """Main event loop for drone command execution."""
+    # Connect to drone
+    drone.connect()
+    
+    # Start streaming in separate thread
+    drone.start_stream()
+    start_mjpeg_server(drone, port=5000)
+    print("[Main] Drone, video streaming, and web viewer initialized")
+
+    print('Starting command drone')
+    state = FlightState.BASIC_COMMANDS # Initial state. then we have FUNCTION_LEVEL, and BUSY (when i m doing something)
+    recent_gestures = []  # List to keep track of recent gestures
+    last_gesture = ''
+
+    current_pid = os.getpid()
+    print("PID del processo loopProva:", current_pid)
+
+    # Thread for keyboard keys
+    listener = keyboard.Listener(on_press=on_press)
+    listener.start()
+
+    if drone.get_move_enable():
+        drone.reset_kalman_estimator()
+
+    i = 0
+
+    print(f"Drone {drone.__class__} process: starting loop....")
+
+    while drone.get_running():
+        if not result_gesture_queue.empty():
+            gesture_command = result_gesture_queue.get()
+            if(gesture_command == last_gesture):
+                continue
+            last_gesture = gesture_command
+            print(f"Received gesture: {gesture_command}")
+
+            # Add recognized gesture to the recent_gestures list
+            if gesture_command != Gestures.NONE: # None sometimes comes out when we change the gesture, so we dont take it into account
+                recent_gestures.append(gesture_command)
+                if len(recent_gestures) > 4:  # Keep only the last 4 gestures
+                    recent_gestures.pop(0)
+
+            # Check if the palm-fist-palm-fist sequence is detected -> change flight mode
+            if recent_gestures == [Gestures.OPEN_PALM, Gestures.CLOSED_FIST, Gestures.OPEN_PALM, Gestures.CLOSED_FIST]:
+                if state == FlightState.BASIC_COMMANDS:
+                    print('Switching to FUNCTION_LEVEL mode')
+                    state = FlightState.FUNCTION_LEVEL
+                    drone.sound_effect(12)
+                    time.sleep(1)
+                    drone.sound_effect(0)
+                else:
+                    print('Switching to BASIC_COMMANDS mode')
+                    state = FlightState.BASIC_COMMANDS
+                    drone.sound_effect(12)
+                    time.sleep(1)
+                    drone.sound_effect(0)
+                recent_gestures.clear()  # Reset sequence after transition
+
+            if gesture_command == Gestures.OPEN_PALM or gesture_command == Gestures.NONE or gesture_command == Gestures.CLOSED_FIST:
+                continue
+
+            # Handle commands based on the current mode
+            if state == FlightState.BASIC_COMMANDS:
+                state = FlightState.BUSY
+                handle_basic_commands(drone, gesture_command, result_gesture_queue)
+                while not result_gesture_queue.empty(): #try to empty the queue (because during the action it may have recognize some gestures. it should be faster than the feeder, so it shouldn t block.
+                    result_gesture_queue.get_nowait()
+                state = FlightState.BASIC_COMMANDS
+            elif state == FlightState.FUNCTION_LEVEL:
+                state = FlightState.BUSY
+                drone.handle_function_level_commands(gesture_command, result_gesture_queue, result_object_queue, obj_detection_event)
+                while not result_gesture_queue.empty():
+                    result_gesture_queue.get_nowait() 
+                state = FlightState.FUNCTION_LEVEL
