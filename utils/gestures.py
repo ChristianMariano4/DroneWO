@@ -7,10 +7,13 @@ from mediapipe.framework.formats import landmark_pb2
 from mediapipe.tasks import python
 from mediapipe.tasks.python.vision import GestureRecognizer, GestureRecognizerOptions, RunningMode
 
-# ─────────── Gesture + Action Definitions ───────────
+# ─────────────────────── GESTURE & ACTION ENUMS ───────────────────────
 
 class Gestures():
-    """List of recognizable gesture labels."""
+    """
+    Enumeration of gestures that the MediaPipe model can recognize.
+    These labels must match those in the gesture recognizer model.
+    """
     THUMB_UP = "Thumb_Up"
     THUMB_DOWN = "Thumb_Down"
     I_LOVE_YOU = "ILoveYou"
@@ -21,7 +24,10 @@ class Gestures():
     NONE = "None"
 
 class Actions():
-    """Possible commands mapped to gestures."""
+    """
+    Enumeration of drone control actions mapped from recognized gestures.
+    Actions are divided by operating mode (basic or functional).
+    """
     # Basic mode actions
     TAKE_OFF = "take_off",
     LAND = "land"
@@ -37,7 +43,11 @@ class Actions():
     NOT_DEFINED = "not_defined"
 
 class GesturesMapping:
-    """Maps gestures to corresponding actions depending on control mode."""
+    """
+    Maps gestures to specific drone actions depending on the selected mode.
+    Provides two static methods to resolve a gesture in either basic or functional control mode.
+    """
+    
     # Mapping for basic flight commands
     basic_gesture_to_action = {
         Gestures.THUMB_UP: Actions.TAKE_OFF,
@@ -61,25 +71,32 @@ class GesturesMapping:
 
     @staticmethod
     def basic_translate_gesture(gesture):
-        """Translate gesture to basic action."""
+        """Return the corresponding action in BASIC mode for a gesture."""
         return GesturesMapping.basic_gesture_to_action.get(gesture, f"[BASIC_MODE]: {Actions.NOT_DEFINED}")
 
     @staticmethod
     def function_translate_gesture(gesture):
-        """Translate gesture to function-level action."""
+        """Return the corresponding action in FUNCTIONAL mode for a gesture."""
         return GesturesMapping.function_gesture_to_action.get(gesture, f"[FUNCTION_MODE]: {Actions.NOT_DEFINED}")
 
-# ─────────── UI Drawing Parameters ───────────
+# ─────────────────────── DRAWING CONFIG ───────────────────────
+
 MARGIN = 10
 FONT_SIZE = 1
 FONT_THICKNESS = 1
 HANDEDNESS_TEXT_COLOR = (88, 205, 54)
 
-# ─────────── Gesture Recognition Worker Entry ───────────
+# ─────────────────────── WORKER FUNCTION ENTRYPOINT ───────────────────────
 
 def gesture_recognizer_function(stream_queue, result_queue, frame_buffer=None):
-    """Run the gesture recognizer continuously from video stream input."""
-    print("Here")
+    """
+    Entry function to launch gesture recognition from a separate process or thread.
+
+    :param stream_queue: Queue from which video frames are received.
+    :param result_queue: Queue to output recognized gestures.
+    :param frame_buffer: Optional shared memory to hold annotated frames (JPEG).
+    """
+    # print("Here")
     model_path = "assets/gesture_recognizer.task"
     recognizer = MediapipeGestureRecognizer(stream_queue, result_queue, frame_buffer, model_path)
     recognizer.run()
@@ -87,15 +104,29 @@ def gesture_recognizer_function(stream_queue, result_queue, frame_buffer=None):
 # ─────────── Gesture Recognition Class ───────────
 
 class MediapipeGestureRecognizer:
+    """
+    Wrapper class for real-time gesture recognition using MediaPipe's pre-trained models.
+    Processes incoming video frames from a stream queue, annotates them,
+    and pushes gesture results to a result queue.
+    """
     def __init__(self, stream_queue, result_queue, frame_buffer, model_path, fps=15):
+        """
+        Initialize the gesture recognizer with model and streaming settings.
+
+        :param stream_queue: Queue of incoming frames (as numpy arrays).
+        :param result_queue: Queue to send back recognized gestures.
+        :param frame_buffer: Shared dictionary for visual MJPEG output (optional).
+        :param model_path: Path to MediaPipe `.task` model file.
+        :param fps: Frames per second.
+        """
         self.stream_queue = stream_queue
         self.result_queue = result_queue
-        self.frame_buffer = frame_buffer  # Shared frame buffer for visualization
+        self.frame_buffer = frame_buffer
         self.model_path = model_path
         self.timestamp = 0
         self.results = None
 
-        # Configure MediaPipe GestureRecognizer
+        # Initialize MediaPipe GestureRecognizer in live stream mode
         self.options = GestureRecognizerOptions(
             base_options=python.BaseOptions(model_asset_path=self.model_path, delegate="GPU"),
             running_mode=RunningMode.LIVE_STREAM,
@@ -103,11 +134,23 @@ class MediapipeGestureRecognizer:
         )
 
     def result_callback(self, result, output_image: mp.Image, timestamp_ms: int):
-        """Store callback result for later processing in run loop."""
+        """
+        Callback triggered when a gesture recognition result is available.
+
+        :param result: Recognition result containing gestures and landmarks.
+        :param output_image: Optional processed image (not used directly).
+        :param timestamp_ms: Timestamp of the processed frame.
+        """
         self.results = result
 
     def draw_landmarks(self, image, detection_result):
-        """Overlay hand landmarks and handedness info on frame."""
+        """
+        Draw landmarks and handedness labels on the given image.
+
+        :param image: Input RGB frame as numpy array.
+        :param detection_result: MediaPipe result with landmarks and handedness.
+        :return: Annotated image.
+        """
         hand_landmarks_list = detection_result.hand_landmarks
         handedness_list = detection_result.handedness
         annotated_image = np.copy(image)
@@ -142,28 +185,36 @@ class MediapipeGestureRecognizer:
         return annotated_image
 
     def run(self):
-        """Main loop that reads frames and detects gestures."""
+        """
+        Run the continuous gesture recognition loop.
+        Frames are read from the stream queue and processed asynchronously.
+        Gesture results are placed into the result queue.
+        Annotated images are optionally stored in the shared frame buffer.
+        """
         with GestureRecognizer.create_from_options(self.options) as recognizer:
             while True:
+                # Read next video frame (numpy array)
                 color_img = self.stream_queue.get()
                 mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=color_img)
                 self.timestamp += 1
 
-                # Trigger async gesture recognition
+                # Trigger asynchronous recognition
                 recognizer.recognize_async(mp_image, self.timestamp)
 
+                # Process current image if results are available
                 current_frame = mp_image.numpy_view()
                 if self.results:
-                    # Draw landmarks on image
+                    # Process current image if results are available
                     annotated_image = self.draw_landmarks(current_frame, self.results)
 
-                    # Save frame to MJPEG buffer if provided
+                    # Convert to JPEG for streaming
                     img = Image.fromarray(annotated_image)
                     buf = io.BytesIO()
                     img.save(buf, format="JPEG", quality=85)
                     if self.frame_buffer is not None:
                         self.frame_buffer['frame'] = buf.getvalue()
 
+                    # Extract top gesture result (by highest score)
                     if hasattr(self.results, "gestures"):
                         for gesture_list in self.results.gestures:
                             top_gesture = max(gesture_list, key=lambda g: g.score)
