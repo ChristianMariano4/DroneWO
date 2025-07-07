@@ -1,3 +1,15 @@
+# ───────────────────────────────────────────────────────────────
+# Gesture-Based Drone Control System
+#
+# This script handles real-time drone control using gesture-based
+# inputs and vision recognition. It supports:
+# - BASIC mode (takeoff, land, record/start trajectory)
+# - FUNCTIONAL mode (search object during flight, take photo)
+# - MJPEG video streaming via Flask
+# - Dynamic gesture-to-trajectory mapping and executio
+# ───────────────────────────────────────────────────────────────
+
+
 from enum import Enum
 import io
 import math
@@ -16,34 +28,34 @@ import utils.generate_trajectory as generate_trajectory
 from PIL import Image
 
 
-gesture_trajectory_mapping = {}
+gesture_trajectory_mapping = {} # Maps gestures to recorded trajectories
 
-# Flight modes for command interpretation
+# ─────────────────────── FLIGHT MODES ───────────────────────
+
 class FlightState(Enum):
-    BASIC_COMMANDS = 1
-    FUNCTION_LEVEL = 2
-    BUSY = 3
+    BASIC_COMMANDS = 1      # Takeoff, land, record/start trajectory
+    FUNCTION_LEVEL = 2      # Search object, take photo
+    BUSY = 3                # Executing current task, ignore commands
 
-# ───── Image Processing ─────
+# ─────────────────────── IMAGE PROCESSING ───────────────────────
 
 def adjust_exposure(img, alpha=1.0, beta=0):
-    """Adjust brightness and contrast."""
+    """Adjust image exposure using contrast (alpha) and brightness (beta)."""
     return cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
 
 def sharpen_image(img):
-    """Apply sharpening filter."""
+    """Apply a sharpening kernel to enhance image edges."""
     # Define a sharpening kernel
     kernel = np.array([[0, -1, 0],
                        [-1, 5, -1],
                        [0, -1, 0]])
     
-    # Apply the sharpening filter
     return cv2.filter2D(img, -1, kernel)
 
-# ───── Keyboard Handling ─────
+# ─────────────────────── KEYBOARD HANDLER ───────────────────────
 
 def on_press(drone: RobotWrapper, key):
-        """Stop execution when 'w' is pressed."""
+        """Stops the drone execution loop when 'w' is pressed."""
         try:
             if key.char == 'w':
                 print("You pressed 'w'. The loop has ended.")
@@ -52,10 +64,15 @@ def on_press(drone: RobotWrapper, key):
         except AttributeError:
             pass
 
-# ───── Flask MJPEG Streaming ─────
+# ─────────────────────── MJPEG STREAMING ───────────────────────
 
 def start_mjpeg_server(drone: RobotWrapper, port=5000):
-    """Start MJPEG video stream server using Flask."""
+    """
+    Launch a Flask server that streams live MJPEG frames from the drone.
+
+    :param drone: Instance of RobotWrapper.
+    :param port: Port to launch the Flask server.
+    """
     from flask import Flask, Response
 
     app = Flask(__name__)
@@ -89,10 +106,19 @@ def start_mjpeg_server(drone: RobotWrapper, port=5000):
 
     threading.Thread(target=run_flask, daemon=True).start()
 
-# ───── Gesture Handlers ─────
+# ─────────────────────── GESTURE COMMAND HANDLERS ───────────────────────
 
 def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result_queue: Queue):
-    """Handles gestures in BASIC_COMMANDS mode."""
+    """
+    Handle gestures in BASIC_COMMANDS mode.
+
+    Commands supported:
+    - TAKE_OFF
+    - LAND
+    - RECORD_TRAJECTORY
+    - START_TRAJECTORY
+    - VICTORY
+    """
     translated_command = GesturesMapping.basic_translate_gesture(gesture_command)
 
     if translated_command == Actions.TAKE_OFF:
@@ -193,7 +219,13 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
         time.sleep(3)
 
 def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event):
-    """Handles gestures in FUNCTION_MODE mode."""
+    """
+    Handle gestures in FUNCTION_LEVEL mode.
+
+    Commands supported:
+    - SEARCH_TRAJECTORY (run trajectory and interrupt on object detection)
+    - TAKE_PHOTO (run predefined gesture trajectory)
+    """
     translated_command = GesturesMapping.function_translate_gesture(gesture_command)
 
     if translated_command == Actions.SEARCH_TRAJECTORY:
@@ -369,10 +401,19 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
         # Implement custom actions specific to FUNCTION_LEVEL
         #time.sleep(10.0)
 
-# ───── Drone Main Command Loop ─────
+# ─────────────────────── MAIN EXECUTION LOOP ───────────────────────
 
 def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event: Queue, drone: RobotWrapper, stream1_queue: Queue, stream2_queue: Queue):
-    """Main event loop for drone command execution."""
+    """
+    Main control loop for interpreting gestures and commanding the drone.
+
+    :param result_gesture_queue: Queue of recognized gestures.
+    :param result_object_queue: Queue of detected objects.
+    :param obj_detection_event: Event flag to trigger object detection.
+    :param drone: Instance of a RobotWrapper drone.
+    :param stream1_queue: (Unused placeholder).
+    :param stream2_queue: (Unused placeholder).
+    """
     # Connect to drone
     drone.connect()
     
@@ -382,7 +423,7 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
     print("[Main] Drone, video streaming, and web viewer initialized")
 
     print('Starting command drone')
-    state = FlightState.BASIC_COMMANDS # Initial state. then we have FUNCTION_LEVEL, and BUSY (when i m doing something)
+    state = FlightState.BASIC_COMMANDS # Initial state
     recent_gestures = []  # List to keep track of recent gestures
     last_gesture = ''
 
