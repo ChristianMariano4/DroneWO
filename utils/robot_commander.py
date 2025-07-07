@@ -27,9 +27,6 @@ from controller.abs.robot_wrapper import RobotWrapper
 import utils.generate_trajectory as generate_trajectory
 from PIL import Image
 
-
-gesture_trajectory_mapping = {} # Maps gestures to recorded trajectories
-
 # ─────────────────────── FLIGHT MODES ───────────────────────
 
 class FlightState(Enum):
@@ -166,8 +163,8 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
                 print('New trajectory recorded')
                 print('uploading trajectory...')
                 header, dataTraj = general_utils.import_csv('traj.csv')
-                gesture_trajectory_mapping.update({new_traj_gesture : dataTraj})
-                print(f'DICTIONARY: {gesture_trajectory_mapping}')
+                drone.add_trajectory(new_traj_gesture, dataTraj)
+                print(f'DICTIONARY: {drone.get_trajectory(new_traj_gesture)}')
                 drone.sound_effect(7)
             else:
                 print('No gesture received')
@@ -196,10 +193,10 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
                 selected_traj_gesture = result_queue.get(timeout=timeout_duration - elapsed_time)
             print(f'Gesture: {selected_traj_gesture} received. Looking if corresponding trajectory exists')
 
-            if selected_traj_gesture in gesture_trajectory_mapping:
+            if selected_traj_gesture in drone.get_gesture_trajectory_mapping():
                 print('Associated trajectory exists. Uploading to cf...')
                 trajectory_id = 1 #for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie.
-                traj = gesture_trajectory_mapping[selected_traj_gesture]
+                traj = drone.get_trajectory(selected_traj_gesture)
                 duration = drone.upload_trajectory(trajectory_id, traj) #duration=around 15s
                 print('Done! duration: ',duration)
                 drone.run_sequence(trajectory_id=1, duration=duration)
@@ -250,9 +247,9 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
         print(time.time()-t)
         selected_traj = None
         if last != Gestures.NONE and last != Gestures.I_LOVE_YOU and last != Gestures.POINTING_UP:
-            if last in gesture_trajectory_mapping:
+            if last in drone.get_gesture_trajectory_mapping():
                 print(f'Successfully selected {last} gesture. The corresponding trajectory exists.')
-                selected_traj = gesture_trajectory_mapping[last]
+                selected_traj = drone.get_trajectory(last)
                 params.append(last)
             else:
                 print('The Gesture set as param1 has no correponding trajectory recorded')
@@ -375,9 +372,9 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
         print(time.time()-t)
         selected_traj = None
         if last != Gestures.NONE and last != Gestures.I_LOVE_YOU and last != Gestures.POINTING_UP:
-            if last in drone.gesture_trajectory_mapping:
+            if last in drone.get_gesture_trajectory_mapping():
                 print(f'Successfully selected {last} gesture. The corresponding trajectory exists.')
-                selected_traj = drone.gesture_trajectory_mapping[last]
+                selected_traj = drone.get_gesture_trajectory_mapping(last)
                 params.append(last)
             else:
                 print('The Gesture set as param1 has no correponding trajectory recorded')

@@ -39,10 +39,12 @@ class RobotWrapper(ABC):
         :param move_enable: If True, the drone executes real movement commands.
                             If False, it may simulate motion.
         """
-        self.move_enable = move_enable  # Controls whether movement is real or simulated
-        self.is_flying = False          # Indicates if the drone has taken off
-        self.running = True             # Main control loop status flag
-        self.connected = False          # Whether the drone is currently connected
+        self.move_enable = move_enable          # Controls whether movement is real or simulated
+        self.is_flying = False                  # Indicates if the drone has taken off
+        self.running = True                     # Main control loop status flag
+        self.connected = False                  # Whether the drone is currently connected
+        self.gesture_trajectory_mapping = {}    # Maps gestures to recorded trajectories
+
 
     # ─────────────────────── STATE ACCESSORS ───────────────────────
 
@@ -69,6 +71,19 @@ class RobotWrapper(ABC):
     def get_move_enable(self) -> bool:
         """Return whether physical movement is enabled."""
         return self.move_enable
+    
+    def add_trajectory(self, gesture, dataTraj):
+        """Add new trajectory with given gesture"""
+        self.gesture_trajectory_mapping.update({gesture : dataTraj})
+
+    def get_trajectory(self, gesture) -> list:
+        """Return trajectory mapped by given gesture"""
+        return self.gesture_trajectory_mapping.get(gesture)
+
+    def get_gesture_trajectory_mapping(self) -> dict:
+        """Return the dictonary of gesture-trajectory mapping"""
+        return self.gesture_trajectory_mapping
+        
     
     # ─────────────────────── STATIC PROPERTIES ───────────────────────
 
