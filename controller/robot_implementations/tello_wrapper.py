@@ -20,7 +20,7 @@ import threading
 import queue
 from djitellopy import Tello
 
-from controller.abs.robot_wrapper import RobotWrapper
+from controller.interfaces.robot_wrapper import RobotWrapper
 from utils.robot_commander import adjust_exposure, sharpen_image
 
 # ─────────────────────── STREAMING THREAD ───────────────────────
@@ -121,7 +121,7 @@ class TelloWrapper(RobotWrapper):
     Includes movement commands, motion sequences, streaming, and stubs for trajectory-based actions.
     """
     def __init__(self, stream1_q : multiprocessing.Queue, stream2_q: multiprocessing.Queue, move_enable: bool = False):
-        super().__init__(move_enable)
+        super().__init__(move_enable=move_enable)
         self.stream1_q = stream1_q 
         self.stream2_q  = stream2_q
         self.frame_buffer_q = queue.Queue()
@@ -134,6 +134,7 @@ class TelloWrapper(RobotWrapper):
     def connect(self):
         """Establishes a connection to the Tello drone and prints battery level."""
         self.tello.connect()
+        self.connected = True
         print("Connected to Tello")
         print(f"Battery: {self.tello.get_battery()}")
 
@@ -141,6 +142,7 @@ class TelloWrapper(RobotWrapper):
         """Stops streaming (if active) and disconnects from the drone."""
         self.stop_stream()
         self.tello.end()
+        self.connected = False
         print("Disconnected from Tello")
 
     def takeoff(self, height, duration):

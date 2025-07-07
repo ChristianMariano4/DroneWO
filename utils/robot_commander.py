@@ -23,7 +23,7 @@ import cv2
 import numpy as np
 import utils.general_utils as general_utils
 from utils.gestures import Actions, Gestures, GesturesMapping
-from controller.abs.robot_wrapper import RobotWrapper
+from controller.interfaces.robot_wrapper import RobotWrapper
 import utils.generate_trajectory as generate_trajectory
 from PIL import Image
 
