@@ -2,10 +2,16 @@ import csv
 import datetime
 import subprocess
 
-# ───── CSV Utilities ─────
+# ─────────────────────── CSV UTILITIES ───────────────────────
 
 def save_to_csv(timed_waypoints, filename):
-    """Write time-stamped waypoints to a CSV file."""
+    """
+    Save a dictionary of time-stamped waypoints to a CSV file.
+
+    :param timed_waypoints: Dictionary with keys 't', 'x', 'y', 'z', 'yaw'.
+                            Each key maps to a list of float values.
+    :param filename: Output CSV file path.
+    """
     with open(filename, 'w', newline='') as csvfile:
         fieldnames = ['t', 'x', 'y', 'z', 'yaw']
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
@@ -19,7 +25,14 @@ def save_to_csv(timed_waypoints, filename):
                             })
             
 def import_csv(filename):
-    """Load header and data from a CSV file."""
+    """
+    Import a CSV file and return its header and data content.
+
+    :param filename: Path to the CSV file.
+    :return: Tuple (header, data)
+             - header: list of column names.
+             - data: list of rows, each row is a list of floats.
+    """
     data = []
     with open(filename, 'r', newline='') as csvfile:
         reader = csv.reader(csvfile)
@@ -28,10 +41,15 @@ def import_csv(filename):
             data.append([float(value) for value in row])
     return header, data
 
-# ───── Logging with Timestamps ─────
+# ─────────────────────── LOGGING & TIMESTAMP UTILS ───────────────────────
 
 def print_t(*args, **kwargs):
-    """Print with timestamp prefix."""
+    """
+    Print a message to stdout with a timestamp prefix.
+
+    :param args: Positional arguments to print.
+    :param kwargs: Keyword arguments passed to the print() function.
+    """
     # Get the current timestamp
     current_time = datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3]
     
@@ -39,15 +57,26 @@ def print_t(*args, **kwargs):
     print(f"[{current_time}]", *args, **kwargs)
 
 def input_t(literal):
-    """Input with timestamp prefix."""
+    """
+    Prompt the user for input with a timestamp prefix.
+
+    :param literal: Prompt string to show.
+    :return: Input string entered by the user.
+    """
     # Get the current timestamp
     current_time = datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3]
     
     # Use built-in print to display the timestamp followed by the message
     return input(f"[{current_time}] {literal}")
 
+# ─────────────────────── SHELL COMMANDS ───────────────────────
+
 def run_command(command):
-    """Run a shell command and show output/errors."""
+    """
+    Execute a shell command and print its output and error (if any).
+
+    :param command: Shell command string to execute.
+    """
     print("Running command:", command)
     
     try:
