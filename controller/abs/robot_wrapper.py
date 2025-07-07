@@ -2,175 +2,260 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 class RobotType(Enum):
+    """
+    Enumeration of supported robot (drone) types.
+    """
     TELLO = "tello"
     CRAZYFLIE = "crazyflie"
 
 class RobotWrapper(ABC):
     """
-    Abstract base class for wrapping different robot types (e.g., Tello, Crazyflie).
-    Defines the common interface expected for drone operation and command execution.
+    Abstract Base Class (ABC) for all drone/robot wrappers.
+
+    This class defines a unified interface to support different drone platforms
+    such as DJI Tello or Crazyflie. It provides abstract methods for flight control,
+    trajectory execution, streaming, and internal state management.
+    
+    Concrete subclasses must implement all abstract methods.
     """
     def __init__(self, move_enable=False):
         """
-        Initialize base wrapper state.
+        Initialize base robot state.
 
-        :param move_enable: If True, drone will actually execute movement commands.
+        :param move_enable: If True, the drone executes real movement commands.
+                            If False, it may simulate motion.
         """
-        self.move_enable = move_enable # Flag to enable/disable physical movement
-        self.is_flying = False # True once the drone has taken off
-        self.running = True # Main control loop flag
-        self.connected = False # True if the drone is connected
+        self.move_enable = move_enable  # Controls whether movement is real or simulated
+        self.is_flying = False          # Indicates if the drone has taken off
+        self.running = True             # Main control loop status flag
+        self.connected = False          # Whether the drone is currently connected
 
     # ─────────────────────── STATE ACCESSORS ───────────────────────
 
     def set_running(self, value):
+        """Set the control loop running status."""
         self.running = value
 
-    def get_running(self):
+    def get_running(self) -> bool:
+        """Get the control loop running status."""
         return self.running
-    
-    def get_is_flying(self):
-        return self.is_flying
-    
-    def set_is_flying(self, value: bool):
-        self.is_flying = value
 
-    def get_move_enable(self):
-        return self.move_enable
+    def set_is_flying(self, value: bool):
+        """Update the flying state."""
+        self.is_flying = value
     
+    def get_is_flying(self) -> bool:
+        """Check if the drone is in flight."""
+        return self.is_flying
+
     def set_move_enable(self, value: bool):
+        """Enable or disable physical movement execution."""
         self.move_enable = value
 
+    def get_move_enable(self) -> bool:
+        """Return whether physical movement is enabled."""
+        return self.move_enable
+    
     # ─────────────────────── STATIC PROPERTIES ───────────────────────
 
     @staticmethod
     @abstractmethod
     def get_CENTER_SCREEN_X(): 
-        """Return center X coordinate of the screen, used for object detection."""
-        pass
+        """
+        Return the center X coordinate of the drone's video frame.
+        Used for object tracking.
+        """
+        pass 
             
     @staticmethod
     @abstractmethod
     def get_CENTER_SCREEN_Y(): 
-        """Return center Y coordinate of the screen, used for object detection."""
+        """
+        Return the center Y coordinate of the drone's video frame.
+        Used for object tracking.
+        """
         pass
 
     # ─────────────────────── CONNECTION ───────────────────────
 
     @abstractmethod
     def connect(self): 
-        """Establish connection with the drone."""
+        """Establish a connection to the drone."""
         pass
 
     @abstractmethod
     def disconnect(self): 
-        """Terminate connection with the drone."""
+        """Close the connection to the drone."""
         pass
 
     @abstractmethod
     def keep_active(self): 
-        """Optionally implement logic to keep the drone from idling or timing out."""
+        """
+        Keeps the drone 'awake' or responsive.
+        May include heartbeats.
+        """
         pass
 
     # ─────────────────────── FLIGHT CONTROL ───────────────────────
 
     @abstractmethod
     def takeoff(self, height: float, duration: float): 
+        """
+        Initiate takeoff to a specified height within a given duration.
+
+        :param height: Desired height in centimeters/meters.
+        :param duration: Time duration for ascent.
+        """
         pass
 
     @abstractmethod
     def land(self, height: float, duration: float): 
+        """
+        Land the drone by descending to the ground.
+
+        :param height: Distance to descend.
+        :param duration: Time duration for descent.
+        """
         pass
 
     @abstractmethod
     def move_forward(self, distance: int):
+        """Move the drone forward by a given distance."""
         pass
     
     @abstractmethod
     def move_backward(self, distance: int):
+        """Move the drone backward by a given distance."""
         pass
     
     @abstractmethod
     def move_left(self, distance: int):
+        """Move the drone left by a given distance."""
         pass
 
     @abstractmethod
     def move_right(self, distance: int):
+        """Move the drone right by a given distance."""
         pass
     
     @abstractmethod
     def move_up(self, distance: int):
+        """Move the drone up by a given distance."""
         pass
     
     @abstractmethod
     def move_down(self, distance: int):
+        """Move the drone down by a given distance."""
         pass
 
     @abstractmethod
     def turn_ccw(self, degree: int):
+        """Rotate the drone counter-clockwise by a given angle."""
         pass
 
     @abstractmethod
     def turn_cw(self, degree: int):
+        """Rotate the drone clockwise by a given angle."""
         pass
 
     @abstractmethod
     def go_to(self, x, y, z, yaw, duration, relative=True): 
+        """
+        Move the drone to a specific (x, y, z, yaw) position.
+
+        :param x, y, z: Target coordinates.
+        :param yaw: Orientation angle.
+        :param duration: Duration of the movement.
+        :param relative: If True, movement is relative to current pose.
+        """
         pass
 
     @abstractmethod
     def reset_kalman_estimator(self): 
+        """
+        Reset internal position/state estimation filters (e.g., Kalman).
+        Useful after erratic motion or in case of drift.
+        """
         pass
 
     # ─────────────────────── TRAJECTORY CONTROL ───────────────────────
 
     @abstractmethod
     def define_trajectory(self, trajectory_id: int, traj_data: list): 
+        """
+        Define a trajectory with given waypoints.
+
+        :param trajectory_id: ID to associate with the trajectory.
+        :param traj_data: List of points or steps.
+        """
         pass
 
     @abstractmethod
-    def upload_trajectory(self, trajectory_id, trajectory):
+    def start_trajectory(self, trajectory_id: int, relative=True):
+        """
+        Execute a trajectory.
+
+        :param trajectory_id: The ID of the trajectory to run.
+        :param relative: Whether to execute relative to current position.
+        """
         pass
 
-    @abstractmethod
-    def start_trajectory(self, trajectory_id: int, relative=True): 
-        pass
+    # @abstractmethod
+    # def upload_trajectory(self, trajectory_id, trajectory):
+    #     pass
 
-    @abstractmethod
-    def record_trajectory(self, duration_s): 
-        pass
 
-    @abstractmethod
-    def run_sequence(drone, trajectory_id, duration):
-        """Run a trajectory sequence. Must take off if not flying."""
-        pass
+    # @abstractmethod
+    # def record_trajectory(self, duration_s): 
+    #     pass
+
+    # @abstractmethod
+    # def run_sequence(drone, trajectory_id, duration):
+    #     """Run a trajectory sequence. Must take off if not flying."""
+    #     pass
 
      # ─────────────────────── SPECIAL MOTIONS ───────────────────────
 
     @abstractmethod
     def no_motion(self, duration: float): 
+        """
+        Stay idle (no motion) for a given duration.
+        """
         pass
 
     @abstractmethod
     def victory_motion(self, duration: float): 
+        """
+        Perform a predefined "celebratory" motion to signal success.
+        """
         pass
 
     # ─────────────────────── STREAMING ───────────────────────
 
     @abstractmethod
     def start_stream(self): 
+        """Start the video stream from the drone's onboard camera."""
         pass
 
     @abstractmethod
     def stop_stream(self): 
+        """Stop the video stream."""
         pass
 
     @abstractmethod
-    def get_frame_reader(self): 
+    def get_frame_reader(self):
+        """
+        Return a frame reader object that provides access to the video frames.
+        """
         pass
 
     # ─────────────────────── FEEDBACK ───────────────────────
 
     @abstractmethod
-    def sound_effect(self, value): 
+    def sound_effect(self, value):
+        """
+        Trigger a feedback sound or tone, if the platform supports it.
+
+        :param value: Identifier of sound.
+        """
         pass
