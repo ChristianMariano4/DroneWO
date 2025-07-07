@@ -1,3 +1,17 @@
+# ───────────────────────────────────────────────────────────────
+# Abstract Interface for Drone Wrappers
+#
+# This module defines a platform-independent interface for controlling
+# drones and robots, supporting flight commands, trajectory execution,
+# video streaming, and feedback mechanisms.
+#
+# All concrete robot wrappers (e.g., for Tello or Crazyflie) must 
+# subclass `RobotWrapper` and implement all abstract methods defined here.
+# This enables high-level planners to interact with different robots
+# through a unified API.
+# ───────────────────────────────────────────────────────────────
+
+
 from abc import ABC, abstractmethod
 from enum import Enum
 
