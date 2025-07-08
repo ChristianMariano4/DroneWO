@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>src.controller.robot_implementations.tello_wrapper API documentation</title>
+<meta name="description" content="───────────────────────────────────────────────────────────────
+DJI Tello Drone Wrapper and Video Streaming Handler …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>src.controller.robot_implementations.tello_wrapper</code></h1>
+</header>
+<section id="section-intro">
+<p>───────────────────────────────────────────────────────────────
+DJI Tello Drone Wrapper and Video Streaming Handler</p>
+<p>This module provides an implementation of RobotWrapper for the
+DJI Tello drone using <code>djitellopy</code>, along with a threaded video
+streaming mechanism that publishes the latest camera frame into
+shared multiprocessing queues.</p>
+<p>Key features:</p>
+<ul>
+<li>
+<p>Safe abstraction for Tello flight control</p>
+</li>
+<li>
+<p>Live video streaming via multiprocessing queues</p>
+</li>
+<li>
+<p>Flight motions: takeoff, land, motion, victory, no_motion</p>
+</li>
+<li>
+<p>Stubbed trajectory execution methods for future extension</p>
+</li>
+</ul>
+<p>───────────────────────────────────────────────────────────────</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper"><code class="flex name class">
+<span>class <span class="ident">TelloWrapper</span></span>
+<span>(</span><span>stream1_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x754338719e50>>,<br>stream2_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x754338719e50>>,<br>move_enable: bool = False)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class TelloWrapper(RobotWrapper):
+    &#34;&#34;&#34;
+    Concrete implementation of RobotWrapper for DJI Tello drones using djitellopy.
+    Includes movement commands, motion sequences, streaming, and stubs for trajectory-based actions.
+    &#34;&#34;&#34;
+    def __init__(self, stream1_q : multiprocessing.Queue, stream2_q: multiprocessing.Queue, move_enable: bool = False):
+        super().__init__(move_enable=move_enable)
+        self.stream1_q = stream1_q 
+        self.stream2_q  = stream2_q
+        self.frame_buffer_q = queue.Queue()
+        self.tello = Tello()
+        self.streaming_thread = None
+        self.stream_on = False
+
+    # ───── BASIC DRONE CONTROL ─────
+
+    def connect(self):
+        &#34;&#34;&#34;Establishes a connection to the Tello drone and prints battery level.&#34;&#34;&#34;
+        self.tello.connect()
+        self.connected = True
+        print(&#34;Connected to Tello&#34;)
+        print(f&#34;Battery: {self.tello.get_battery()}&#34;)
+
+    def disconnect(self):
+        &#34;&#34;&#34;Stops streaming (if active) and disconnects from the drone.&#34;&#34;&#34;
+        self.stop_stream()
+        self.tello.end()
+        self.connected = False
+        print(&#34;Disconnected from Tello&#34;)
+
+    def takeoff(self, height, duration):
+        &#34;&#34;&#34;Initiates drone takeoff. Parameters are currently unused placeholders for compatibility.&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.takeoff()
+        else:
+            print(&#34;Command &#39;takeoff&#39; ignored: movement not enabled&#34;)
+
+    def land(self, height, duration):
+        &#34;&#34;&#34;Initiates drone landing. Parameters are currently unused placeholders for compatibility.&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.land()
+        else:
+            print(&#34;Command &#39;land&#39; ignored: movement not enabled&#34;)
+
+    def move_forward(self, distance: int):
+        &#34;&#34;&#34;Moves the drone forward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.move_forward(distance)
+        else:
+            print(&#34;Command &#39;move_forward&#39; ignored: movement not enabled&#34;)
+
+    def move_backward(self, distance: int):
+        &#34;&#34;&#34;Moves the drone forward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.move_back(distance)
+        else:
+            print(&#34;Command &#39;move_backward&#39; ignored: movement not enabled&#34;)
+
+    def move_left(self, distance: int):
+        &#34;&#34;&#34;Moves the drone left by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.move_left(distance)
+        else:
+            print(&#34;Command &#39;move_left&#39; ignored: movement not enabled&#34;)
+
+    def move_right(self, distance: int):
+        &#34;&#34;&#34;Moves the drone right by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.move_right(distance)
+        else:
+            print(&#34;Command &#39;move_right&#39; ignored: movement not enabled&#34;)
+
+    def move_up(self, distance: int):
+        &#34;&#34;&#34;Moves the drone upward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.move_up(distance)
+        else:
+            print(&#34;Command &#39;move_up&#39; ignored: movement not enabled&#34;)
+
+    def move_down(self, distance: int):
+        &#34;&#34;&#34;Moves the drone downward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.move_down(distance)
+        else:
+            print(&#34;Command &#39;move_down&#39; ignored: movement not enabled&#34;)
+
+    def turn_ccw(self, degree: int):
+        &#34;&#34;&#34;Rotates the drone counterclockwise by the given number of degrees.&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.rotate_counter_clockwise(degree)
+        else:
+            print(&#34;Command &#39;turn_ccw&#39; ignored: movement not enabled&#34;)
+
+    def turn_cw(self, degree: int):
+        &#34;&#34;&#34;Rotates the drone clockwise by the given number of degrees.&#34;&#34;&#34;
+        if self.move_enable:
+            self.tello.rotate_clockwise(degree)
+        else:
+            print(&#34;Command &#39;turn_cw&#39; ignored: movement not enabled&#34;)
+
+    # ───── SPECIAL MOTION ─────
+
+    def no_motion(self, duration=0.4):
+        &#34;&#34;&#34;
+        Perform a playful motion (oscillating spin) if in-flight.
+        &#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            self.tello.rotate_counter_clockwise(36)     # -pi/5 ~ -36°
+            time.sleep(duration)
+            self.tello.rotate_clockwise(72)          # +2pi/5 ~ +72°
+            time.sleep(duration * 2)
+            self.tello.rotate_counter_clockwise(36)  # -pi/5 ~ -36° to go back to center
+            time.sleep(duration)
+        else:
+            print(&#34;Not in FLIGHT_MODE, or not flying.&#34;)
+
+    def victory_motion(self, duration=0.5):
+        &#34;&#34;&#34;
+        Perform a celebratory up-down movement.
+        &#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            self.tello.move_up(30)
+            time.sleep(duration)
+            self.tello.move_down(30)
+            time.sleep(duration)
+            self.tello.move_up(30)
+            time.sleep(duration)
+            self.tello.move_down(30)
+            time.sleep(duration)
+        else:
+            print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)
+
+    # ───── STREAMING CONTROL ─────
+
+    def start_stream(self):
+        &#34;&#34;&#34;Start Tello&#39;s video stream and attach background streaming thread.&#34;&#34;&#34;
+        if not self.stream_on:
+            self.tello.streamon()
+            self.streaming_thread = _TelloStreamingThread(
+                self.tello, self.stream1_q, self.stream2_q , self.frame_buffer_q
+            )
+            self.streaming_thread.start_streaming()
+            self.stream_on = True
+            print(&#34;[Wrapper] Tello video stream started.&#34;)
+
+    def stop_stream(self):
+        &#34;&#34;&#34;Stop Tello&#39;s video stream and terminate streaming thread.&#34;&#34;&#34;
+        if self.stream_on:
+            if self.streaming_thread:
+                self.streaming_thread.stop_streaming()
+                self.streaming_thread.join(timeout=2.0)
+                self.streaming_thread = None
+            self.tello.streamoff()
+            self.stream_on = False
+            print(&#34;[Wrapper] Tello video stream stopped.&#34;)
+
+    def get_frame_reader(self):
+        &#34;&#34;&#34;Return a frame reader to retrieve latest enhanced video frame.&#34;&#34;&#34;
+        return _FrameReader(self.frame_buffer_q)
+
+    # ───── STUBBED / EXTENDED INTERFACE ─────
+
+    def define_trajectory(self, trajectory_id, traj_data): pass
+    def start_trajectory(self): pass
+    def go_to(self, x, y, z, yaw, duration, relative=True): pass
+    def reset_kalman_estimator(self): pass
+    def sound_effect(self, value): pass
+    def keep_active(self): pass
+
+    # ───── SCREEN CENTER ACCESSORS (Optional) ─────
+    @staticmethod
+    def get_CENTER_SCREEN_X(): pass
+
+    @staticmethod
+    def get_CENTER_SCREEN_Y(): pass</code></pre>
+</details>
+<div class="desc"><p>Concrete implementation of RobotWrapper for DJI Tello drones using djitellopy.
+Includes movement commands, motion sequences, streaming, and stubs for trajectory-based actions.</p>
+<p>Initialize base robot state.</p>
+<p>:param move_enable: If True, the drone executes real movement commands.
+If False, it may simulate motion.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></li>
+<li>abc.ABC</li>
+</ul>
+<h3>Methods</h3>
+<dl>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.connect"><code class="name flex">
+<span>def <span class="ident">connect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def connect(self):
+    &#34;&#34;&#34;Establishes a connection to the Tello drone and prints battery level.&#34;&#34;&#34;
+    self.tello.connect()
+    self.connected = True
+    print(&#34;Connected to Tello&#34;)
+    print(f&#34;Battery: {self.tello.get_battery()}&#34;)</code></pre>
+</details>
+<div class="desc"><p>Establishes a connection to the Tello drone and prints battery level.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.disconnect"><code class="name flex">
+<span>def <span class="ident">disconnect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def disconnect(self):
+    &#34;&#34;&#34;Stops streaming (if active) and disconnects from the drone.&#34;&#34;&#34;
+    self.stop_stream()
+    self.tello.end()
+    self.connected = False
+    print(&#34;Disconnected from Tello&#34;)</code></pre>
+</details>
+<div class="desc"><p>Stops streaming (if active) and disconnects from the drone.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.get_frame_reader"><code class="name flex">
+<span>def <span class="ident">get_frame_reader</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_frame_reader(self):
+    &#34;&#34;&#34;Return a frame reader to retrieve latest enhanced video frame.&#34;&#34;&#34;
+    return _FrameReader(self.frame_buffer_q)</code></pre>
+</details>
+<div class="desc"><p>Return a frame reader to retrieve latest enhanced video frame.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.land"><code class="name flex">
+<span>def <span class="ident">land</span></span>(<span>self, height, duration)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def land(self, height, duration):
+    &#34;&#34;&#34;Initiates drone landing. Parameters are currently unused placeholders for compatibility.&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.land()
+    else:
+        print(&#34;Command &#39;land&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Initiates drone landing. Parameters are currently unused placeholders for compatibility.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_backward"><code class="name flex">
+<span>def <span class="ident">move_backward</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_backward(self, distance: int):
+    &#34;&#34;&#34;Moves the drone forward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.move_back(distance)
+    else:
+        print(&#34;Command &#39;move_backward&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Moves the drone forward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_down"><code class="name flex">
+<span>def <span class="ident">move_down</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_down(self, distance: int):
+    &#34;&#34;&#34;Moves the drone downward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.move_down(distance)
+    else:
+        print(&#34;Command &#39;move_down&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Moves the drone downward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_forward"><code class="name flex">
+<span>def <span class="ident">move_forward</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_forward(self, distance: int):
+    &#34;&#34;&#34;Moves the drone forward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.move_forward(distance)
+    else:
+        print(&#34;Command &#39;move_forward&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Moves the drone forward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_left"><code class="name flex">
+<span>def <span class="ident">move_left</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_left(self, distance: int):
+    &#34;&#34;&#34;Moves the drone left by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.move_left(distance)
+    else:
+        print(&#34;Command &#39;move_left&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Moves the drone left by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_right"><code class="name flex">
+<span>def <span class="ident">move_right</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_right(self, distance: int):
+    &#34;&#34;&#34;Moves the drone right by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.move_right(distance)
+    else:
+        print(&#34;Command &#39;move_right&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Moves the drone right by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_up"><code class="name flex">
+<span>def <span class="ident">move_up</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_up(self, distance: int):
+    &#34;&#34;&#34;Moves the drone upward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.move_up(distance)
+    else:
+        print(&#34;Command &#39;move_up&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Moves the drone upward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.no_motion"><code class="name flex">
+<span>def <span class="ident">no_motion</span></span>(<span>self, duration=0.4)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def no_motion(self, duration=0.4):
+    &#34;&#34;&#34;
+    Perform a playful motion (oscillating spin) if in-flight.
+    &#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        self.tello.rotate_counter_clockwise(36)     # -pi/5 ~ -36°
+        time.sleep(duration)
+        self.tello.rotate_clockwise(72)          # +2pi/5 ~ +72°
+        time.sleep(duration * 2)
+        self.tello.rotate_counter_clockwise(36)  # -pi/5 ~ -36° to go back to center
+        time.sleep(duration)
+    else:
+        print(&#34;Not in FLIGHT_MODE, or not flying.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Perform a playful motion (oscillating spin) if in-flight.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.start_stream"><code class="name flex">
+<span>def <span class="ident">start_stream</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def start_stream(self):
+    &#34;&#34;&#34;Start Tello&#39;s video stream and attach background streaming thread.&#34;&#34;&#34;
+    if not self.stream_on:
+        self.tello.streamon()
+        self.streaming_thread = _TelloStreamingThread(
+            self.tello, self.stream1_q, self.stream2_q , self.frame_buffer_q
+        )
+        self.streaming_thread.start_streaming()
+        self.stream_on = True
+        print(&#34;[Wrapper] Tello video stream started.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Start Tello's video stream and attach background streaming thread.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.stop_stream"><code class="name flex">
+<span>def <span class="ident">stop_stream</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def stop_stream(self):
+    &#34;&#34;&#34;Stop Tello&#39;s video stream and terminate streaming thread.&#34;&#34;&#34;
+    if self.stream_on:
+        if self.streaming_thread:
+            self.streaming_thread.stop_streaming()
+            self.streaming_thread.join(timeout=2.0)
+            self.streaming_thread = None
+        self.tello.streamoff()
+        self.stream_on = False
+        print(&#34;[Wrapper] Tello video stream stopped.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Stop Tello's video stream and terminate streaming thread.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.takeoff"><code class="name flex">
+<span>def <span class="ident">takeoff</span></span>(<span>self, height, duration)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def takeoff(self, height, duration):
+    &#34;&#34;&#34;Initiates drone takeoff. Parameters are currently unused placeholders for compatibility.&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.takeoff()
+    else:
+        print(&#34;Command &#39;takeoff&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Initiates drone takeoff. Parameters are currently unused placeholders for compatibility.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.turn_ccw"><code class="name flex">
+<span>def <span class="ident">turn_ccw</span></span>(<span>self, degree: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def turn_ccw(self, degree: int):
+    &#34;&#34;&#34;Rotates the drone counterclockwise by the given number of degrees.&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.rotate_counter_clockwise(degree)
+    else:
+        print(&#34;Command &#39;turn_ccw&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Rotates the drone counterclockwise by the given number of degrees.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.turn_cw"><code class="name flex">
+<span>def <span class="ident">turn_cw</span></span>(<span>self, degree: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def turn_cw(self, degree: int):
+    &#34;&#34;&#34;Rotates the drone clockwise by the given number of degrees.&#34;&#34;&#34;
+    if self.move_enable:
+        self.tello.rotate_clockwise(degree)
+    else:
+        print(&#34;Command &#39;turn_cw&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Rotates the drone clockwise by the given number of degrees.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.victory_motion"><code class="name flex">
+<span>def <span class="ident">victory_motion</span></span>(<span>self, duration=0.5)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def victory_motion(self, duration=0.5):
+    &#34;&#34;&#34;
+    Perform a celebratory up-down movement.
+    &#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        self.tello.move_up(30)
+        time.sleep(duration)
+        self.tello.move_down(30)
+        time.sleep(duration)
+        self.tello.move_up(30)
+        time.sleep(duration)
+        self.tello.move_down(30)
+        time.sleep(duration)
+    else:
+        print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Perform a celebratory up-down movement.</p></div>
+</dd>
+</dl>
+<h3>Inherited members</h3>
+<ul class="hlist">
+<li><code><b><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></b></code>:
+<ul class="hlist">
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory">define_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping">get_gesture_trajectory_mapping</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying">get_is_flying</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable">get_move_enable</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_running" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_running">get_running</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory">get_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.go_to" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.go_to">go_to</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.keep_active" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.keep_active">keep_active</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator">reset_kalman_estimator</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying">set_is_flying</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable">set_move_enable</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_running" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_running">set_running</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.sound_effect" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.sound_effect">sound_effect</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory">start_trajectory</a></code></li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="src.controller.robot_implementations" href="index.html">src.controller.robot_implementations</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper">TelloWrapper</a></code></h4>
+<ul class="two-column">
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.connect" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.connect">connect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.disconnect" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.disconnect">disconnect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.get_frame_reader" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.get_frame_reader">get_frame_reader</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.land" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.land">land</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_backward" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_backward">move_backward</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_down" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_down">move_down</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_forward" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_forward">move_forward</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_left" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_left">move_left</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_right" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_right">move_right</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_up" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.move_up">move_up</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.no_motion" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.no_motion">no_motion</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.start_stream" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.start_stream">start_stream</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.stop_stream" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.stop_stream">stop_stream</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.takeoff" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.takeoff">takeoff</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.turn_ccw" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.turn_ccw">turn_ccw</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.turn_cw" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.turn_cw">turn_cw</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.victory_motion" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.victory_motion">victory_motion</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

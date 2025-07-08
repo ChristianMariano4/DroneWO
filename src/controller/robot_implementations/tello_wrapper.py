@@ -1,17 +1,19 @@
-# ───────────────────────────────────────────────────────────────
-# DJI Tello Drone Wrapper and Video Streaming Handler
-#
-# This module provides an implementation of RobotWrapper for the 
-# DJI Tello drone using `djitellopy`, along with a threaded video 
-# streaming mechanism that publishes the latest camera frame into 
-# shared multiprocessing queues.
-#
-# Key features:
-# - Safe abstraction for Tello flight control
-# - Live video streaming via multiprocessing queues
-# - Flight motions: takeoff, land, motion, victory, no_motion
-# - Stubbed trajectory execution methods for future extension
-# ───────────────────────────────────────────────────────────────
+"""
+───────────────────────────────────────────────────────────────
+DJI Tello Drone Wrapper and Video Streaming Handler
+
+This module provides an implementation of RobotWrapper for the 
+DJI Tello drone using `djitellopy`, along with a threaded video 
+streaming mechanism that publishes the latest camera frame into 
+shared multiprocessing queues.
+
+Key features:\n
+- Safe abstraction for Tello flight control\n
+- Live video streaming via multiprocessing queues\n
+- Flight motions: takeoff, land, motion, victory, no_motion\n
+- Stubbed trajectory execution methods for future extension\n
+───────────────────────────────────────────────────────────────
+"""
 
 import multiprocessing
 import time
@@ -20,8 +22,8 @@ import threading
 import queue
 from djitellopy import Tello
 
-from controller.interfaces.robot_wrapper import RobotWrapper
-from utils.robot_commander import adjust_exposure, sharpen_image
+from src.controller.interfaces.robot_wrapper import RobotWrapper
+from src.controller.utils.robot_commander import adjust_exposure, sharpen_image
 
 # ─────────────────────── STREAMING THREAD ───────────────────────
 

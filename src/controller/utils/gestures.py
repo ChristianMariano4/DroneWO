@@ -1,15 +1,17 @@
-# ───────────────────────────────────────────────────────────────
-# Real-Time Gesture Recognition Using MediaPipe
-#
-# This module implements a gesture recognition pipeline using 
-# MediaPipe's `GestureRecognizer` with GPU acceleration.
-# It receives frames via a stream queue, detects hand gestures
-# asynchronously, and maps them to predefined drone actions.
-#
-# Recognized gestures are translated into drone control commands 
-# based on the current mode (basic or functional), enabling a 
-# natural human-drone interaction interface.
-# ───────────────────────────────────────────────────────────────
+"""
+───────────────────────────────────────────────────────────────
+Real-Time Gesture Recognition Using MediaPipe
+
+This module implements a gesture recognition pipeline using 
+MediaPipe's `GestureRecognizer` with GPU acceleration.
+It receives frames via a stream queue, detects hand gestures
+asynchronously, and maps them to predefined drone actions.
+
+Recognized gestures are translated into drone control commands 
+based on the current mode (basic or functional), enabling a 
+natural human-drone interaction interface.
+───────────────────────────────────────────────────────────────
+"""
 
 import numpy as np
 import mediapipe as mp

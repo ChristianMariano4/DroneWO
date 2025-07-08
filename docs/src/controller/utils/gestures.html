@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>src.controller.utils.gestures API documentation</title>
+<meta name="description" content="───────────────────────────────────────────────────────────────
+Real-Time Gesture Recognition Using MediaPipe …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>src.controller.utils.gestures</code></h1>
+</header>
+<section id="section-intro">
+<p>───────────────────────────────────────────────────────────────
+Real-Time Gesture Recognition Using MediaPipe</p>
+<p>This module implements a gesture recognition pipeline using
+MediaPipe's <code>GestureRecognizer</code> with GPU acceleration.
+It receives frames via a stream queue, detects hand gestures
+asynchronously, and maps them to predefined drone actions.</p>
+<p>Recognized gestures are translated into drone control commands
+based on the current mode (basic or functional), enabling a
+natural human-drone interaction interface.
+───────────────────────────────────────────────────────────────</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="src.controller.utils.gestures.gesture_recognizer_function"><code class="name flex">
+<span>def <span class="ident">gesture_recognizer_function</span></span>(<span>stream_queue, result_queue, frame_buffer=None)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def gesture_recognizer_function(stream_queue, result_queue, frame_buffer=None):
+    &#34;&#34;&#34;
+    Entry function to launch gesture recognition from a separate process or thread.
+
+    :param stream_queue: Queue from which video frames are received.
+    :param result_queue: Queue to output recognized gestures.
+    :param frame_buffer: Optional shared memory to hold annotated frames (JPEG).
+    &#34;&#34;&#34;
+    # print(&#34;Here&#34;)
+    model_path = &#34;assets/gesture_recognizer.task&#34;
+    recognizer = MediapipeGestureRecognizer(stream_queue, result_queue, frame_buffer, model_path)
+    recognizer.run()</code></pre>
+</details>
+<div class="desc"><p>Entry function to launch gesture recognition from a separate process or thread.</p>
+<p>:param stream_queue: Queue from which video frames are received.
+:param result_queue: Queue to output recognized gestures.
+:param frame_buffer: Optional shared memory to hold annotated frames (JPEG).</p></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="src.controller.utils.gestures.Actions"><code class="flex name class">
+<span>class <span class="ident">Actions</span></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Actions():
+    &#34;&#34;&#34;
+    Enumeration of drone control actions mapped from recognized gestures.
+    Actions are divided by operating mode (basic or functional).
+    &#34;&#34;&#34;
+    # Basic mode actions
+    TAKE_OFF = &#34;take_off&#34;,
+    LAND = &#34;land&#34;
+    START_TRAJECTORY = &#34;start_trajectory&#34;,
+    RECORD_TRAJECTORY = &#34;record_trajectory&#34;,
+    VICTORY = &#34;victory&#34;,
+    
+    # Function mode actions
+    SEARCH_TRAJECTORY = &#34;search_trajectory&#34;,
+    TAKE_PHOTO = &#34;take_photo&#34;,
+
+    # Shared
+    NOT_DEFINED = &#34;not_defined&#34;</code></pre>
+</details>
+<div class="desc"><p>Enumeration of drone control actions mapped from recognized gestures.
+Actions are divided by operating mode (basic or functional).</p></div>
+<h3>Class variables</h3>
+<dl>
+<dt id="src.controller.utils.gestures.Actions.LAND"><code class="name">var <span class="ident">LAND</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.NOT_DEFINED"><code class="name">var <span class="ident">NOT_DEFINED</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.RECORD_TRAJECTORY"><code class="name">var <span class="ident">RECORD_TRAJECTORY</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.SEARCH_TRAJECTORY"><code class="name">var <span class="ident">SEARCH_TRAJECTORY</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.START_TRAJECTORY"><code class="name">var <span class="ident">START_TRAJECTORY</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.TAKE_OFF"><code class="name">var <span class="ident">TAKE_OFF</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.TAKE_PHOTO"><code class="name">var <span class="ident">TAKE_PHOTO</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Actions.VICTORY"><code class="name">var <span class="ident">VICTORY</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures"><code class="flex name class">
+<span>class <span class="ident">Gestures</span></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Gestures():
+    &#34;&#34;&#34;
+    Enumeration of gestures that the MediaPipe model can recognize.
+    These labels must match those in the gesture recognizer model.
+    &#34;&#34;&#34;
+    THUMB_UP = &#34;Thumb_Up&#34;
+    THUMB_DOWN = &#34;Thumb_Down&#34;
+    I_LOVE_YOU = &#34;ILoveYou&#34;
+    POINTING_UP = &#34;Pointing_Up&#34;
+    VICTORY = &#34;Victory&#34;
+    CLOSED_FIST = &#34;Closed_Fist&#34;
+    OPEN_PALM = &#34;Open_Palm&#34;
+    NONE = &#34;None&#34;</code></pre>
+</details>
+<div class="desc"><p>Enumeration of gestures that the MediaPipe model can recognize.
+These labels must match those in the gesture recognizer model.</p></div>
+<h3>Class variables</h3>
+<dl>
+<dt id="src.controller.utils.gestures.Gestures.CLOSED_FIST"><code class="name">var <span class="ident">CLOSED_FIST</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.I_LOVE_YOU"><code class="name">var <span class="ident">I_LOVE_YOU</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.NONE"><code class="name">var <span class="ident">NONE</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.OPEN_PALM"><code class="name">var <span class="ident">OPEN_PALM</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.POINTING_UP"><code class="name">var <span class="ident">POINTING_UP</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.THUMB_DOWN"><code class="name">var <span class="ident">THUMB_DOWN</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.THUMB_UP"><code class="name">var <span class="ident">THUMB_UP</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.Gestures.VICTORY"><code class="name">var <span class="ident">VICTORY</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+<dt id="src.controller.utils.gestures.GesturesMapping"><code class="flex name class">
+<span>class <span class="ident">GesturesMapping</span></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class GesturesMapping:
+    &#34;&#34;&#34;
+    Maps gestures to specific drone actions depending on the selected mode.
+    Provides two static methods to resolve a gesture in either basic or functional control mode.
+    &#34;&#34;&#34;
+    
+    # Mapping for basic flight commands
+    basic_gesture_to_action = {
+        Gestures.THUMB_UP: Actions.TAKE_OFF,
+        Gestures.THUMB_DOWN: Actions.LAND,
+        Gestures.I_LOVE_YOU: Actions.START_TRAJECTORY,
+        Gestures.POINTING_UP: Actions.RECORD_TRAJECTORY,
+        Gestures.VICTORY: Actions.VICTORY,
+        Gestures.CLOSED_FIST: Actions.NOT_DEFINED
+    }
+
+    # Mapping for functional commands
+    function_gesture_to_action = {
+        Gestures.I_LOVE_YOU: Actions.SEARCH_TRAJECTORY,
+        Gestures.POINTING_UP: Actions.TAKE_PHOTO,
+        Gestures.THUMB_UP: Actions.NOT_DEFINED,
+        Gestures.THUMB_DOWN: Actions.NOT_DEFINED,
+        Gestures.VICTORY: Actions.NOT_DEFINED,
+        Gestures.CLOSED_FIST: Actions.NOT_DEFINED
+    }
+
+
+    @staticmethod
+    def basic_translate_gesture(gesture):
+        &#34;&#34;&#34;Return the corresponding action in BASIC mode for a gesture.&#34;&#34;&#34;
+        return GesturesMapping.basic_gesture_to_action.get(gesture, f&#34;[BASIC_MODE]: {Actions.NOT_DEFINED}&#34;)
+
+    @staticmethod
+    def function_translate_gesture(gesture):
+        &#34;&#34;&#34;Return the corresponding action in FUNCTIONAL mode for a gesture.&#34;&#34;&#34;
+        return GesturesMapping.function_gesture_to_action.get(gesture, f&#34;[FUNCTION_MODE]: {Actions.NOT_DEFINED}&#34;)</code></pre>
+</details>
+<div class="desc"><p>Maps gestures to specific drone actions depending on the selected mode.
+Provides two static methods to resolve a gesture in either basic or functional control mode.</p></div>
+<h3>Class variables</h3>
+<dl>
+<dt id="src.controller.utils.gestures.GesturesMapping.basic_gesture_to_action"><code class="name">var <span class="ident">basic_gesture_to_action</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.utils.gestures.GesturesMapping.function_gesture_to_action"><code class="name">var <span class="ident">function_gesture_to_action</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+</dl>
+<h3>Static methods</h3>
+<dl>
+<dt id="src.controller.utils.gestures.GesturesMapping.basic_translate_gesture"><code class="name flex">
+<span>def <span class="ident">basic_translate_gesture</span></span>(<span>gesture)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+def basic_translate_gesture(gesture):
+    &#34;&#34;&#34;Return the corresponding action in BASIC mode for a gesture.&#34;&#34;&#34;
+    return GesturesMapping.basic_gesture_to_action.get(gesture, f&#34;[BASIC_MODE]: {Actions.NOT_DEFINED}&#34;)</code></pre>
+</details>
+<div class="desc"><p>Return the corresponding action in BASIC mode for a gesture.</p></div>
+</dd>
+<dt id="src.controller.utils.gestures.GesturesMapping.function_translate_gesture"><code class="name flex">
+<span>def <span class="ident">function_translate_gesture</span></span>(<span>gesture)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+def function_translate_gesture(gesture):
+    &#34;&#34;&#34;Return the corresponding action in FUNCTIONAL mode for a gesture.&#34;&#34;&#34;
+    return GesturesMapping.function_gesture_to_action.get(gesture, f&#34;[FUNCTION_MODE]: {Actions.NOT_DEFINED}&#34;)</code></pre>
+</details>
+<div class="desc"><p>Return the corresponding action in FUNCTIONAL mode for a gesture.</p></div>
+</dd>
+</dl>
+</dd>
+<dt id="src.controller.utils.gestures.MediapipeGestureRecognizer"><code class="flex name class">
+<span>class <span class="ident">MediapipeGestureRecognizer</span></span>
+<span>(</span><span>stream_queue, result_queue, frame_buffer, model_path, fps=15)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class MediapipeGestureRecognizer:
+    &#34;&#34;&#34;
+    Wrapper class for real-time gesture recognition using MediaPipe&#39;s pre-trained models.
+    Processes incoming video frames from a stream queue, annotates them,
+    and pushes gesture results to a result queue.
+    &#34;&#34;&#34;
+    def __init__(self, stream_queue, result_queue, frame_buffer, model_path, fps=15):
+        &#34;&#34;&#34;
+        Initialize the gesture recognizer with model and streaming settings.
+
+        :param stream_queue: Queue of incoming frames (as numpy arrays).
+        :param result_queue: Queue to send back recognized gestures.
+        :param frame_buffer: Shared dictionary for visual MJPEG output (optional).
+        :param model_path: Path to MediaPipe `.task` model file.
+        :param fps: Frames per second.
+        &#34;&#34;&#34;
+        self.stream_queue = stream_queue
+        self.result_queue = result_queue
+        self.frame_buffer = frame_buffer
+        self.model_path = model_path
+        self.timestamp = 0
+        self.results = None
+
+        # Initialize MediaPipe GestureRecognizer in live stream mode
+        self.options = GestureRecognizerOptions(
+            base_options=python.BaseOptions(model_asset_path=self.model_path, delegate=&#34;GPU&#34;),
+            running_mode=RunningMode.LIVE_STREAM,
+            result_callback=self.result_callback
+        )
+
+    def result_callback(self, result, output_image: mp.Image, timestamp_ms: int):
+        &#34;&#34;&#34;
+        Callback triggered when a gesture recognition result is available.
+
+        :param result: Recognition result containing gestures and landmarks.
+        :param output_image: Optional processed image (not used directly).
+        :param timestamp_ms: Timestamp of the processed frame.
+        &#34;&#34;&#34;
+        self.results = result
+
+    def draw_landmarks(self, image, detection_result):
+        &#34;&#34;&#34;
+        Draw landmarks and handedness labels on the given image.
+
+        :param image: Input RGB frame as numpy array.
+        :param detection_result: MediaPipe result with landmarks and handedness.
+        :return: Annotated image.
+        &#34;&#34;&#34;
+        hand_landmarks_list = detection_result.hand_landmarks
+        handedness_list = detection_result.handedness
+        annotated_image = np.copy(image)
+
+        for idx, hand_landmarks in enumerate(hand_landmarks_list):
+            handedness = handedness_list[idx]
+
+            # Prepare landmark data for drawing
+            proto = landmark_pb2.NormalizedLandmarkList()
+            proto.landmark.extend([
+                landmark_pb2.NormalizedLandmark(x=lm.x, y=lm.y, z=lm.z)
+                for lm in hand_landmarks
+            ])
+
+            # Draw hand skeleton and handedness label
+            mp.solutions.drawing_utils.draw_landmarks(
+                annotated_image,
+                proto,
+                mp.solutions.hands.HAND_CONNECTIONS,
+                mp.solutions.drawing_styles.get_default_hand_landmarks_style(),
+                mp.solutions.drawing_styles.get_default_hand_connections_style())
+
+            height, width, _ = annotated_image.shape
+            x_coords = [lm.x for lm in hand_landmarks]
+            y_coords = [lm.y for lm in hand_landmarks]
+            text_x = int(min(x_coords) * width)
+            text_y = int(min(y_coords) * height) - MARGIN
+
+            cv2_text = f&#34;{handedness[0].category_name}&#34;
+            # use PIL here to add text if needed (optional)
+
+        return annotated_image
+
+    def run(self):
+        &#34;&#34;&#34;
+        Run the continuous gesture recognition loop.
+        Frames are read from the stream queue and processed asynchronously.
+        Gesture results are placed into the result queue.
+        Annotated images are optionally stored in the shared frame buffer.
+        &#34;&#34;&#34;
+        with GestureRecognizer.create_from_options(self.options) as recognizer:
+            while True:
+                # Read next video frame (numpy array)
+                color_img = self.stream_queue.get()
+                mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=color_img)
+                self.timestamp += 1
+
+                # Trigger asynchronous recognition
+                recognizer.recognize_async(mp_image, self.timestamp)
+
+                # Process current image if results are available
+                current_frame = mp_image.numpy_view()
+                if self.results:
+                    # Process current image if results are available
+                    annotated_image = self.draw_landmarks(current_frame, self.results)
+
+                    # Convert to JPEG for streaming
+                    img = Image.fromarray(annotated_image)
+                    buf = io.BytesIO()
+                    img.save(buf, format=&#34;JPEG&#34;, quality=85)
+                    if self.frame_buffer is not None:
+                        self.frame_buffer[&#39;frame&#39;] = buf.getvalue()
+
+                    # Extract top gesture result (by highest score)
+                    if hasattr(self.results, &#34;gestures&#34;):
+                        for gesture_list in self.results.gestures:
+                            top_gesture = max(gesture_list, key=lambda g: g.score)
+                            self.result_queue.put(top_gesture.category_name)
+
+                    self.results = None</code></pre>
+</details>
+<div class="desc"><p>Wrapper class for real-time gesture recognition using MediaPipe's pre-trained models.
+Processes incoming video frames from a stream queue, annotates them,
+and pushes gesture results to a result queue.</p>
+<p>Initialize the gesture recognizer with model and streaming settings.</p>
+<p>:param stream_queue: Queue of incoming frames (as numpy arrays).
+:param result_queue: Queue to send back recognized gestures.
+:param frame_buffer: Shared dictionary for visual MJPEG output (optional).
+:param model_path: Path to MediaPipe <code>.task</code> model file.
+:param fps: Frames per second.</p></div>
+<h3>Methods</h3>
+<dl>
+<dt id="src.controller.utils.gestures.MediapipeGestureRecognizer.draw_landmarks"><code class="name flex">
+<span>def <span class="ident">draw_landmarks</span></span>(<span>self, image, detection_result)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def draw_landmarks(self, image, detection_result):
+    &#34;&#34;&#34;
+    Draw landmarks and handedness labels on the given image.
+
+    :param image: Input RGB frame as numpy array.
+    :param detection_result: MediaPipe result with landmarks and handedness.
+    :return: Annotated image.
+    &#34;&#34;&#34;
+    hand_landmarks_list = detection_result.hand_landmarks
+    handedness_list = detection_result.handedness
+    annotated_image = np.copy(image)
+
+    for idx, hand_landmarks in enumerate(hand_landmarks_list):
+        handedness = handedness_list[idx]
+
+        # Prepare landmark data for drawing
+        proto = landmark_pb2.NormalizedLandmarkList()
+        proto.landmark.extend([
+            landmark_pb2.NormalizedLandmark(x=lm.x, y=lm.y, z=lm.z)
+            for lm in hand_landmarks
+        ])
+
+        # Draw hand skeleton and handedness label
+        mp.solutions.drawing_utils.draw_landmarks(
+            annotated_image,
+            proto,
+            mp.solutions.hands.HAND_CONNECTIONS,
+            mp.solutions.drawing_styles.get_default_hand_landmarks_style(),
+            mp.solutions.drawing_styles.get_default_hand_connections_style())
+
+        height, width, _ = annotated_image.shape
+        x_coords = [lm.x for lm in hand_landmarks]
+        y_coords = [lm.y for lm in hand_landmarks]
+        text_x = int(min(x_coords) * width)
+        text_y = int(min(y_coords) * height) - MARGIN
+
+        cv2_text = f&#34;{handedness[0].category_name}&#34;
+        # use PIL here to add text if needed (optional)
+
+    return annotated_image</code></pre>
+</details>
+<div class="desc"><p>Draw landmarks and handedness labels on the given image.</p>
+<p>:param image: Input RGB frame as numpy array.
+:param detection_result: MediaPipe result with landmarks and handedness.
+:return: Annotated image.</p></div>
+</dd>
+<dt id="src.controller.utils.gestures.MediapipeGestureRecognizer.result_callback"><code class="name flex">
+<span>def <span class="ident">result_callback</span></span>(<span>self,<br>result,<br>output_image: mediapipe.python._framework_bindings.image.Image,<br>timestamp_ms: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def result_callback(self, result, output_image: mp.Image, timestamp_ms: int):
+    &#34;&#34;&#34;
+    Callback triggered when a gesture recognition result is available.
+
+    :param result: Recognition result containing gestures and landmarks.
+    :param output_image: Optional processed image (not used directly).
+    :param timestamp_ms: Timestamp of the processed frame.
+    &#34;&#34;&#34;
+    self.results = result</code></pre>
+</details>
+<div class="desc"><p>Callback triggered when a gesture recognition result is available.</p>
+<p>:param result: Recognition result containing gestures and landmarks.
+:param output_image: Optional processed image (not used directly).
+:param timestamp_ms: Timestamp of the processed frame.</p></div>
+</dd>
+<dt id="src.controller.utils.gestures.MediapipeGestureRecognizer.run"><code class="name flex">
+<span>def <span class="ident">run</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def run(self):
+    &#34;&#34;&#34;
+    Run the continuous gesture recognition loop.
+    Frames are read from the stream queue and processed asynchronously.
+    Gesture results are placed into the result queue.
+    Annotated images are optionally stored in the shared frame buffer.
+    &#34;&#34;&#34;
+    with GestureRecognizer.create_from_options(self.options) as recognizer:
+        while True:
+            # Read next video frame (numpy array)
+            color_img = self.stream_queue.get()
+            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=color_img)
+            self.timestamp += 1
+
+            # Trigger asynchronous recognition
+            recognizer.recognize_async(mp_image, self.timestamp)
+
+            # Process current image if results are available
+            current_frame = mp_image.numpy_view()
+            if self.results:
+                # Process current image if results are available
+                annotated_image = self.draw_landmarks(current_frame, self.results)
+
+                # Convert to JPEG for streaming
+                img = Image.fromarray(annotated_image)
+                buf = io.BytesIO()
+                img.save(buf, format=&#34;JPEG&#34;, quality=85)
+                if self.frame_buffer is not None:
+                    self.frame_buffer[&#39;frame&#39;] = buf.getvalue()
+
+                # Extract top gesture result (by highest score)
+                if hasattr(self.results, &#34;gestures&#34;):
+                    for gesture_list in self.results.gestures:
+                        top_gesture = max(gesture_list, key=lambda g: g.score)
+                        self.result_queue.put(top_gesture.category_name)
+
+                self.results = None</code></pre>
+</details>
+<div class="desc"><p>Run the continuous gesture recognition loop.
+Frames are read from the stream queue and processed asynchronously.
+Gesture results are placed into the result queue.
+Annotated images are optionally stored in the shared frame buffer.</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="src.controller.utils" href="index.html">src.controller.utils</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="src.controller.utils.gestures.gesture_recognizer_function" href="#src.controller.utils.gestures.gesture_recognizer_function">gesture_recognizer_function</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="src.controller.utils.gestures.Actions" href="#src.controller.utils.gestures.Actions">Actions</a></code></h4>
+<ul class="two-column">
+<li><code><a title="src.controller.utils.gestures.Actions.LAND" href="#src.controller.utils.gestures.Actions.LAND">LAND</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.NOT_DEFINED" href="#src.controller.utils.gestures.Actions.NOT_DEFINED">NOT_DEFINED</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.RECORD_TRAJECTORY" href="#src.controller.utils.gestures.Actions.RECORD_TRAJECTORY">RECORD_TRAJECTORY</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.SEARCH_TRAJECTORY" href="#src.controller.utils.gestures.Actions.SEARCH_TRAJECTORY">SEARCH_TRAJECTORY</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.START_TRAJECTORY" href="#src.controller.utils.gestures.Actions.START_TRAJECTORY">START_TRAJECTORY</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.TAKE_OFF" href="#src.controller.utils.gestures.Actions.TAKE_OFF">TAKE_OFF</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.TAKE_PHOTO" href="#src.controller.utils.gestures.Actions.TAKE_PHOTO">TAKE_PHOTO</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Actions.VICTORY" href="#src.controller.utils.gestures.Actions.VICTORY">VICTORY</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="src.controller.utils.gestures.Gestures" href="#src.controller.utils.gestures.Gestures">Gestures</a></code></h4>
+<ul class="two-column">
+<li><code><a title="src.controller.utils.gestures.Gestures.CLOSED_FIST" href="#src.controller.utils.gestures.Gestures.CLOSED_FIST">CLOSED_FIST</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.I_LOVE_YOU" href="#src.controller.utils.gestures.Gestures.I_LOVE_YOU">I_LOVE_YOU</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.NONE" href="#src.controller.utils.gestures.Gestures.NONE">NONE</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.OPEN_PALM" href="#src.controller.utils.gestures.Gestures.OPEN_PALM">OPEN_PALM</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.POINTING_UP" href="#src.controller.utils.gestures.Gestures.POINTING_UP">POINTING_UP</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.THUMB_DOWN" href="#src.controller.utils.gestures.Gestures.THUMB_DOWN">THUMB_DOWN</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.THUMB_UP" href="#src.controller.utils.gestures.Gestures.THUMB_UP">THUMB_UP</a></code></li>
+<li><code><a title="src.controller.utils.gestures.Gestures.VICTORY" href="#src.controller.utils.gestures.Gestures.VICTORY">VICTORY</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="src.controller.utils.gestures.GesturesMapping" href="#src.controller.utils.gestures.GesturesMapping">GesturesMapping</a></code></h4>
+<ul class="">
+<li><code><a title="src.controller.utils.gestures.GesturesMapping.basic_gesture_to_action" href="#src.controller.utils.gestures.GesturesMapping.basic_gesture_to_action">basic_gesture_to_action</a></code></li>
+<li><code><a title="src.controller.utils.gestures.GesturesMapping.basic_translate_gesture" href="#src.controller.utils.gestures.GesturesMapping.basic_translate_gesture">basic_translate_gesture</a></code></li>
+<li><code><a title="src.controller.utils.gestures.GesturesMapping.function_gesture_to_action" href="#src.controller.utils.gestures.GesturesMapping.function_gesture_to_action">function_gesture_to_action</a></code></li>
+<li><code><a title="src.controller.utils.gestures.GesturesMapping.function_translate_gesture" href="#src.controller.utils.gestures.GesturesMapping.function_translate_gesture">function_translate_gesture</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="src.controller.utils.gestures.MediapipeGestureRecognizer" href="#src.controller.utils.gestures.MediapipeGestureRecognizer">MediapipeGestureRecognizer</a></code></h4>
+<ul class="">
+<li><code><a title="src.controller.utils.gestures.MediapipeGestureRecognizer.draw_landmarks" href="#src.controller.utils.gestures.MediapipeGestureRecognizer.draw_landmarks">draw_landmarks</a></code></li>
+<li><code><a title="src.controller.utils.gestures.MediapipeGestureRecognizer.result_callback" href="#src.controller.utils.gestures.MediapipeGestureRecognizer.result_callback">result_callback</a></code></li>
+<li><code><a title="src.controller.utils.gestures.MediapipeGestureRecognizer.run" href="#src.controller.utils.gestures.MediapipeGestureRecognizer.run">run</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

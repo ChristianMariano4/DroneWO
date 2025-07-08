@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>src.controller.interfaces.robot_wrapper API documentation</title>
+<meta name="description" content="───────────────────────────────────────────────────────────────
+Abstract Interface for Drone Wrappers …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>src.controller.interfaces.robot_wrapper</code></h1>
+</header>
+<section id="section-intro">
+<p>───────────────────────────────────────────────────────────────
+Abstract Interface for Drone Wrappers</p>
+<p>This module defines a platform-independent interface for controlling
+drones and robots, supporting flight commands, trajectory execution,
+video streaming, and feedback mechanisms.</p>
+<p>All concrete robot wrappers (e.g., for Tello or Crazyflie) must
+subclass <code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></code> and implement all abstract methods defined here.
+This enables high-level planners to interact with different robots
+through a unified API.
+───────────────────────────────────────────────────────────────</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="src.controller.interfaces.robot_wrapper.RobotType"><code class="flex name class">
+<span>class <span class="ident">RobotType</span></span>
+<span>(</span><span>*args, **kwds)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class RobotType(Enum):
+    &#34;&#34;&#34;
+    Enumeration of supported robot (drone) types.
+    &#34;&#34;&#34;
+    TELLO = &#34;tello&#34;
+    CRAZYFLIE = &#34;crazyflie&#34;</code></pre>
+</details>
+<div class="desc"><p>Enumeration of supported robot (drone) types.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>enum.Enum</li>
+</ul>
+<h3>Class variables</h3>
+<dl>
+<dt id="src.controller.interfaces.robot_wrapper.RobotType.CRAZYFLIE"><code class="name">var <span class="ident">CRAZYFLIE</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotType.TELLO"><code class="name">var <span class="ident">TELLO</span></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper"><code class="flex name class">
+<span>class <span class="ident">RobotWrapper</span></span>
+<span>(</span><span>move_enable=False)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class RobotWrapper(ABC):
+    &#34;&#34;&#34;
+    Abstract Base Class (ABC) for all drone/robot wrappers.
+
+    This class defines a unified interface to support different drone platforms
+    such as DJI Tello or Crazyflie. It provides abstract methods for flight control,
+    trajectory execution, streaming, and internal state management.
+    
+    Concrete subclasses must implement all abstract methods.
+    &#34;&#34;&#34;
+    def __init__(self, move_enable=False):
+        &#34;&#34;&#34;
+        Initialize base robot state.
+
+        :param move_enable: If True, the drone executes real movement commands.
+                            If False, it may simulate motion.
+        &#34;&#34;&#34;
+        self.move_enable = move_enable          # Controls whether movement is real or simulated
+        self.is_flying = False                  # Indicates if the drone has taken off
+        self.running = True                     # Main control loop status flag
+        self.connected = False                  # Whether the drone is currently connected
+        self.gesture_trajectory_mapping = {}    # Maps gestures to recorded trajectories
+
+
+    # ─────────────────────── STATE ACCESSORS ───────────────────────
+
+    def set_running(self, value):
+        &#34;&#34;&#34;Set the control loop running status.&#34;&#34;&#34;
+        self.running = value
+
+    def get_running(self) -&gt; bool:
+        &#34;&#34;&#34;Get the control loop running status.&#34;&#34;&#34;
+        return self.running
+
+    def set_is_flying(self, value: bool):
+        &#34;&#34;&#34;Update the flying state.&#34;&#34;&#34;
+        self.is_flying = value
+    
+    def get_is_flying(self) -&gt; bool:
+        &#34;&#34;&#34;Check if the drone is in flight.&#34;&#34;&#34;
+        return self.is_flying
+
+    def set_move_enable(self, value: bool):
+        &#34;&#34;&#34;Enable or disable physical movement execution.&#34;&#34;&#34;
+        self.move_enable = value
+
+    def get_move_enable(self) -&gt; bool:
+        &#34;&#34;&#34;Return whether physical movement is enabled.&#34;&#34;&#34;
+        return self.move_enable
+    
+    def add_trajectory(self, gesture, dataTraj):
+        &#34;&#34;&#34;Add new trajectory with given gesture&#34;&#34;&#34;
+        self.gesture_trajectory_mapping.update({gesture : dataTraj})
+
+    def get_trajectory(self, gesture) -&gt; list:
+        &#34;&#34;&#34;Return trajectory mapped by given gesture&#34;&#34;&#34;
+        return self.gesture_trajectory_mapping.get(gesture)
+
+    def get_gesture_trajectory_mapping(self) -&gt; dict:
+        &#34;&#34;&#34;Return the dictonary of gesture-trajectory mapping&#34;&#34;&#34;
+        return self.gesture_trajectory_mapping
+        
+    
+    # ─────────────────────── STATIC PROPERTIES ───────────────────────
+
+    @staticmethod
+    @abstractmethod
+    def get_CENTER_SCREEN_X(): 
+        &#34;&#34;&#34;
+        Return the center X coordinate of the drone&#39;s video frame.
+        Used for object tracking.
+        &#34;&#34;&#34;
+        pass 
+            
+    @staticmethod
+    @abstractmethod
+    def get_CENTER_SCREEN_Y(): 
+        &#34;&#34;&#34;
+        Return the center Y coordinate of the drone&#39;s video frame.
+        Used for object tracking.
+        &#34;&#34;&#34;
+        pass
+
+    # ─────────────────────── CONNECTION ───────────────────────
+
+    @abstractmethod
+    def connect(self): 
+        &#34;&#34;&#34;Establish a connection to the drone.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def disconnect(self): 
+        &#34;&#34;&#34;Close the connection to the drone.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def keep_active(self): 
+        &#34;&#34;&#34;
+        Keeps the drone &#39;awake&#39; or responsive.
+        May include heartbeats.
+        &#34;&#34;&#34;
+        pass
+
+    # ─────────────────────── FLIGHT CONTROL ───────────────────────
+
+    @abstractmethod
+    def takeoff(self, height: float, duration: float): 
+        &#34;&#34;&#34;
+        Initiate takeoff to a specified height within a given duration.
+
+        :param height: Desired height in centimeters/meters.
+        :param duration: Time duration for ascent.
+        &#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def land(self, height: float, duration: float): 
+        &#34;&#34;&#34;
+        Land the drone by descending to the ground.
+
+        :param height: Distance to descend.
+        :param duration: Time duration for descent.
+        &#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def move_forward(self, distance: int):
+        &#34;&#34;&#34;Move the drone forward by a given distance.&#34;&#34;&#34;
+        pass
+    
+    @abstractmethod
+    def move_backward(self, distance: int):
+        &#34;&#34;&#34;Move the drone backward by a given distance.&#34;&#34;&#34;
+        pass
+    
+    @abstractmethod
+    def move_left(self, distance: int):
+        &#34;&#34;&#34;Move the drone left by a given distance.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def move_right(self, distance: int):
+        &#34;&#34;&#34;Move the drone right by a given distance.&#34;&#34;&#34;
+        pass
+    
+    @abstractmethod
+    def move_up(self, distance: int):
+        &#34;&#34;&#34;Move the drone up by a given distance.&#34;&#34;&#34;
+        pass
+    
+    @abstractmethod
+    def move_down(self, distance: int):
+        &#34;&#34;&#34;Move the drone down by a given distance.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def turn_ccw(self, degree: int):
+        &#34;&#34;&#34;Rotate the drone counter-clockwise by a given angle.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def turn_cw(self, degree: int):
+        &#34;&#34;&#34;Rotate the drone clockwise by a given angle.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def go_to(self, x, y, z, yaw, duration, relative=True): 
+        &#34;&#34;&#34;
+        Move the drone to a specific (x, y, z, yaw) position.
+
+        :param x, y, z: Target coordinates.
+        :param yaw: Orientation angle.
+        :param duration: Duration of the movement.
+        :param relative: If True, movement is relative to current pose.
+        &#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def reset_kalman_estimator(self): 
+        &#34;&#34;&#34;
+        Reset internal position/state estimation filters (e.g., Kalman).
+        Useful after erratic motion or in case of drift.
+        &#34;&#34;&#34;
+        pass
+
+    # ─────────────────────── TRAJECTORY CONTROL ───────────────────────
+
+    @abstractmethod
+    def define_trajectory(self, trajectory_id: int, traj_data: list): 
+        &#34;&#34;&#34;
+        Define a trajectory with given waypoints.
+
+        :param trajectory_id: ID to associate with the trajectory.
+        :param traj_data: List of points or steps.
+        &#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def start_trajectory(self, trajectory_id: int, relative=True):
+        &#34;&#34;&#34;
+        Execute a trajectory.
+
+        :param trajectory_id: The ID of the trajectory to run.
+        :param relative: Whether to execute relative to current position.
+        &#34;&#34;&#34;
+        pass
+
+    # @abstractmethod
+    # def upload_trajectory(self, trajectory_id, trajectory):
+    #     pass
+
+
+    # @abstractmethod
+    # def record_trajectory(self, duration_s): 
+    #     pass
+
+    # @abstractmethod
+    # def run_sequence(drone, trajectory_id, duration):
+    #     &#34;&#34;&#34;Run a trajectory sequence. Must take off if not flying.&#34;&#34;&#34;
+    #     pass
+
+     # ─────────────────────── SPECIAL MOTIONS ───────────────────────
+
+    @abstractmethod
+    def no_motion(self, duration: float): 
+        &#34;&#34;&#34;
+        Stay idle (no motion) for a given duration.
+        &#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def victory_motion(self, duration: float): 
+        &#34;&#34;&#34;
+        Perform a predefined &#34;celebratory&#34; motion to signal success.
+        &#34;&#34;&#34;
+        pass
+
+    # ─────────────────────── STREAMING ───────────────────────
+
+    @abstractmethod
+    def start_stream(self): 
+        &#34;&#34;&#34;Start the video stream from the drone&#39;s onboard camera.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def stop_stream(self): 
+        &#34;&#34;&#34;Stop the video stream.&#34;&#34;&#34;
+        pass
+
+    @abstractmethod
+    def get_frame_reader(self):
+        &#34;&#34;&#34;
+        Return a frame reader object that provides access to the video frames.
+        &#34;&#34;&#34;
+        pass
+
+    # ─────────────────────── FEEDBACK ───────────────────────
+
+    @abstractmethod
+    def sound_effect(self, value):
+        &#34;&#34;&#34;
+        Trigger a feedback sound or tone, if the platform supports it.
+
+        :param value: Identifier of sound.
+        &#34;&#34;&#34;
+        pass</code></pre>
+</details>
+<div class="desc"><p>Abstract Base Class (ABC) for all drone/robot wrappers.</p>
+<p>This class defines a unified interface to support different drone platforms
+such as DJI Tello or Crazyflie. It provides abstract methods for flight control,
+trajectory execution, streaming, and internal state management.</p>
+<p>Concrete subclasses must implement all abstract methods.</p>
+<p>Initialize base robot state.</p>
+<p>:param move_enable: If True, the drone executes real movement commands.
+If False, it may simulate motion.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>abc.ABC</li>
+</ul>
+<h3>Subclasses</h3>
+<ul class="hlist">
+<li><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper" href="../robot_implementations/tello_wrapper.html#src.controller.robot_implementations.tello_wrapper.TelloWrapper">TelloWrapper</a></li>
+</ul>
+<h3>Static methods</h3>
+<dl>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X"><code class="name flex">
+<span>def <span class="ident">get_CENTER_SCREEN_X</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+@abstractmethod
+def get_CENTER_SCREEN_X(): 
+    &#34;&#34;&#34;
+    Return the center X coordinate of the drone&#39;s video frame.
+    Used for object tracking.
+    &#34;&#34;&#34;
+    pass </code></pre>
+</details>
+<div class="desc"><p>Return the center X coordinate of the drone's video frame.
+Used for object tracking.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y"><code class="name flex">
+<span>def <span class="ident">get_CENTER_SCREEN_Y</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+@abstractmethod
+def get_CENTER_SCREEN_Y(): 
+    &#34;&#34;&#34;
+    Return the center Y coordinate of the drone&#39;s video frame.
+    Used for object tracking.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Return the center Y coordinate of the drone's video frame.
+Used for object tracking.</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory"><code class="name flex">
+<span>def <span class="ident">add_trajectory</span></span>(<span>self, gesture, dataTraj)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def add_trajectory(self, gesture, dataTraj):
+    &#34;&#34;&#34;Add new trajectory with given gesture&#34;&#34;&#34;
+    self.gesture_trajectory_mapping.update({gesture : dataTraj})</code></pre>
+</details>
+<div class="desc"><p>Add new trajectory with given gesture</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.connect"><code class="name flex">
+<span>def <span class="ident">connect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def connect(self): 
+    &#34;&#34;&#34;Establish a connection to the drone.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Establish a connection to the drone.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory"><code class="name flex">
+<span>def <span class="ident">define_trajectory</span></span>(<span>self, trajectory_id: int, traj_data: list)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def define_trajectory(self, trajectory_id: int, traj_data: list): 
+    &#34;&#34;&#34;
+    Define a trajectory with given waypoints.
+
+    :param trajectory_id: ID to associate with the trajectory.
+    :param traj_data: List of points or steps.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Define a trajectory with given waypoints.</p>
+<p>:param trajectory_id: ID to associate with the trajectory.
+:param traj_data: List of points or steps.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect"><code class="name flex">
+<span>def <span class="ident">disconnect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def disconnect(self): 
+    &#34;&#34;&#34;Close the connection to the drone.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Close the connection to the drone.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_frame_reader"><code class="name flex">
+<span>def <span class="ident">get_frame_reader</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def get_frame_reader(self):
+    &#34;&#34;&#34;
+    Return a frame reader object that provides access to the video frames.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Return a frame reader object that provides access to the video frames.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping"><code class="name flex">
+<span>def <span class="ident">get_gesture_trajectory_mapping</span></span>(<span>self) ‑> dict</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_gesture_trajectory_mapping(self) -&gt; dict:
+    &#34;&#34;&#34;Return the dictonary of gesture-trajectory mapping&#34;&#34;&#34;
+    return self.gesture_trajectory_mapping</code></pre>
+</details>
+<div class="desc"><p>Return the dictonary of gesture-trajectory mapping</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying"><code class="name flex">
+<span>def <span class="ident">get_is_flying</span></span>(<span>self) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_is_flying(self) -&gt; bool:
+    &#34;&#34;&#34;Check if the drone is in flight.&#34;&#34;&#34;
+    return self.is_flying</code></pre>
+</details>
+<div class="desc"><p>Check if the drone is in flight.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable"><code class="name flex">
+<span>def <span class="ident">get_move_enable</span></span>(<span>self) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_move_enable(self) -&gt; bool:
+    &#34;&#34;&#34;Return whether physical movement is enabled.&#34;&#34;&#34;
+    return self.move_enable</code></pre>
+</details>
+<div class="desc"><p>Return whether physical movement is enabled.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_running"><code class="name flex">
+<span>def <span class="ident">get_running</span></span>(<span>self) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_running(self) -&gt; bool:
+    &#34;&#34;&#34;Get the control loop running status.&#34;&#34;&#34;
+    return self.running</code></pre>
+</details>
+<div class="desc"><p>Get the control loop running status.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory"><code class="name flex">
+<span>def <span class="ident">get_trajectory</span></span>(<span>self, gesture) ‑> list</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_trajectory(self, gesture) -&gt; list:
+    &#34;&#34;&#34;Return trajectory mapped by given gesture&#34;&#34;&#34;
+    return self.gesture_trajectory_mapping.get(gesture)</code></pre>
+</details>
+<div class="desc"><p>Return trajectory mapped by given gesture</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.go_to"><code class="name flex">
+<span>def <span class="ident">go_to</span></span>(<span>self, x, y, z, yaw, duration, relative=True)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def go_to(self, x, y, z, yaw, duration, relative=True): 
+    &#34;&#34;&#34;
+    Move the drone to a specific (x, y, z, yaw) position.
+
+    :param x, y, z: Target coordinates.
+    :param yaw: Orientation angle.
+    :param duration: Duration of the movement.
+    :param relative: If True, movement is relative to current pose.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone to a specific (x, y, z, yaw) position.</p>
+<p>:param x, y, z: Target coordinates.
+:param yaw: Orientation angle.
+:param duration: Duration of the movement.
+:param relative: If True, movement is relative to current pose.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.keep_active"><code class="name flex">
+<span>def <span class="ident">keep_active</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def keep_active(self): 
+    &#34;&#34;&#34;
+    Keeps the drone &#39;awake&#39; or responsive.
+    May include heartbeats.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Keeps the drone 'awake' or responsive.
+May include heartbeats.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.land"><code class="name flex">
+<span>def <span class="ident">land</span></span>(<span>self, height: float, duration: float)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def land(self, height: float, duration: float): 
+    &#34;&#34;&#34;
+    Land the drone by descending to the ground.
+
+    :param height: Distance to descend.
+    :param duration: Time duration for descent.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Land the drone by descending to the ground.</p>
+<p>:param height: Distance to descend.
+:param duration: Time duration for descent.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.move_backward"><code class="name flex">
+<span>def <span class="ident">move_backward</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def move_backward(self, distance: int):
+    &#34;&#34;&#34;Move the drone backward by a given distance.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone backward by a given distance.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.move_down"><code class="name flex">
+<span>def <span class="ident">move_down</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def move_down(self, distance: int):
+    &#34;&#34;&#34;Move the drone down by a given distance.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone down by a given distance.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.move_forward"><code class="name flex">
+<span>def <span class="ident">move_forward</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def move_forward(self, distance: int):
+    &#34;&#34;&#34;Move the drone forward by a given distance.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone forward by a given distance.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.move_left"><code class="name flex">
+<span>def <span class="ident">move_left</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def move_left(self, distance: int):
+    &#34;&#34;&#34;Move the drone left by a given distance.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone left by a given distance.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.move_right"><code class="name flex">
+<span>def <span class="ident">move_right</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def move_right(self, distance: int):
+    &#34;&#34;&#34;Move the drone right by a given distance.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone right by a given distance.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.move_up"><code class="name flex">
+<span>def <span class="ident">move_up</span></span>(<span>self, distance: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def move_up(self, distance: int):
+    &#34;&#34;&#34;Move the drone up by a given distance.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Move the drone up by a given distance.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.no_motion"><code class="name flex">
+<span>def <span class="ident">no_motion</span></span>(<span>self, duration: float)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def no_motion(self, duration: float): 
+    &#34;&#34;&#34;
+    Stay idle (no motion) for a given duration.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Stay idle (no motion) for a given duration.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator"><code class="name flex">
+<span>def <span class="ident">reset_kalman_estimator</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def reset_kalman_estimator(self): 
+    &#34;&#34;&#34;
+    Reset internal position/state estimation filters (e.g., Kalman).
+    Useful after erratic motion or in case of drift.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Reset internal position/state estimation filters (e.g., Kalman).
+Useful after erratic motion or in case of drift.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying"><code class="name flex">
+<span>def <span class="ident">set_is_flying</span></span>(<span>self, value: bool)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def set_is_flying(self, value: bool):
+    &#34;&#34;&#34;Update the flying state.&#34;&#34;&#34;
+    self.is_flying = value</code></pre>
+</details>
+<div class="desc"><p>Update the flying state.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable"><code class="name flex">
+<span>def <span class="ident">set_move_enable</span></span>(<span>self, value: bool)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def set_move_enable(self, value: bool):
+    &#34;&#34;&#34;Enable or disable physical movement execution.&#34;&#34;&#34;
+    self.move_enable = value</code></pre>
+</details>
+<div class="desc"><p>Enable or disable physical movement execution.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.set_running"><code class="name flex">
+<span>def <span class="ident">set_running</span></span>(<span>self, value)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def set_running(self, value):
+    &#34;&#34;&#34;Set the control loop running status.&#34;&#34;&#34;
+    self.running = value</code></pre>
+</details>
+<div class="desc"><p>Set the control loop running status.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.sound_effect"><code class="name flex">
+<span>def <span class="ident">sound_effect</span></span>(<span>self, value)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def sound_effect(self, value):
+    &#34;&#34;&#34;
+    Trigger a feedback sound or tone, if the platform supports it.
+
+    :param value: Identifier of sound.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Trigger a feedback sound or tone, if the platform supports it.</p>
+<p>:param value: Identifier of sound.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.start_stream"><code class="name flex">
+<span>def <span class="ident">start_stream</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def start_stream(self): 
+    &#34;&#34;&#34;Start the video stream from the drone&#39;s onboard camera.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Start the video stream from the drone's onboard camera.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory"><code class="name flex">
+<span>def <span class="ident">start_trajectory</span></span>(<span>self, trajectory_id: int, relative=True)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def start_trajectory(self, trajectory_id: int, relative=True):
+    &#34;&#34;&#34;
+    Execute a trajectory.
+
+    :param trajectory_id: The ID of the trajectory to run.
+    :param relative: Whether to execute relative to current position.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Execute a trajectory.</p>
+<p>:param trajectory_id: The ID of the trajectory to run.
+:param relative: Whether to execute relative to current position.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.stop_stream"><code class="name flex">
+<span>def <span class="ident">stop_stream</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def stop_stream(self): 
+    &#34;&#34;&#34;Stop the video stream.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Stop the video stream.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.takeoff"><code class="name flex">
+<span>def <span class="ident">takeoff</span></span>(<span>self, height: float, duration: float)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def takeoff(self, height: float, duration: float): 
+    &#34;&#34;&#34;
+    Initiate takeoff to a specified height within a given duration.
+
+    :param height: Desired height in centimeters/meters.
+    :param duration: Time duration for ascent.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Initiate takeoff to a specified height within a given duration.</p>
+<p>:param height: Desired height in centimeters/meters.
+:param duration: Time duration for ascent.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.turn_ccw"><code class="name flex">
+<span>def <span class="ident">turn_ccw</span></span>(<span>self, degree: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def turn_ccw(self, degree: int):
+    &#34;&#34;&#34;Rotate the drone counter-clockwise by a given angle.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Rotate the drone counter-clockwise by a given angle.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.turn_cw"><code class="name flex">
+<span>def <span class="ident">turn_cw</span></span>(<span>self, degree: int)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def turn_cw(self, degree: int):
+    &#34;&#34;&#34;Rotate the drone clockwise by a given angle.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Rotate the drone clockwise by a given angle.</p></div>
+</dd>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.victory_motion"><code class="name flex">
+<span>def <span class="ident">victory_motion</span></span>(<span>self, duration: float)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def victory_motion(self, duration: float): 
+    &#34;&#34;&#34;
+    Perform a predefined &#34;celebratory&#34; motion to signal success.
+    &#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Perform a predefined "celebratory" motion to signal success.</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="src.controller.interfaces" href="index.html">src.controller.interfaces</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="src.controller.interfaces.robot_wrapper.RobotType" href="#src.controller.interfaces.robot_wrapper.RobotType">RobotType</a></code></h4>
+<ul class="">
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotType.CRAZYFLIE" href="#src.controller.interfaces.robot_wrapper.RobotType.CRAZYFLIE">CRAZYFLIE</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotType.TELLO" href="#src.controller.interfaces.robot_wrapper.RobotType.TELLO">TELLO</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></code></h4>
+<ul class="">
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.connect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.connect">connect</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory">define_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect">disconnect</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_frame_reader" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_frame_reader">get_frame_reader</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping">get_gesture_trajectory_mapping</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying">get_is_flying</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable">get_move_enable</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_running" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_running">get_running</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory">get_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.go_to" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.go_to">go_to</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.keep_active" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.keep_active">keep_active</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.land" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.land">land</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.move_backward" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.move_backward">move_backward</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.move_down" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.move_down">move_down</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.move_forward" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.move_forward">move_forward</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.move_left" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.move_left">move_left</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.move_right" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.move_right">move_right</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.move_up" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.move_up">move_up</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.no_motion" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.no_motion">no_motion</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator">reset_kalman_estimator</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying">set_is_flying</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable">set_move_enable</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_running" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.set_running">set_running</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.sound_effect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.sound_effect">sound_effect</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.start_stream" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.start_stream">start_stream</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory">start_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.stop_stream" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.stop_stream">stop_stream</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.takeoff" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.takeoff">takeoff</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.turn_ccw" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.turn_ccw">turn_ccw</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.turn_cw" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.turn_cw">turn_cw</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.victory_motion" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.victory_motion">victory_motion</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

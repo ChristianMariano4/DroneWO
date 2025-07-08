@@ -1,17 +1,19 @@
 #!/usr/bin/env python
-# ───────────────────────────────────────────────────────────────
-# Trajectory Optimization Script for UAVs
-# 
-# This script performs trajectory fitting for UAV flight paths by 
-# using piecewise polynomial interpolation. It ensures smooth 
-# transitions between trajectory segments by enforcing continuity 
-# in position and its derivatives (up to order 3).
-# 
-# INPUT:  A CSV file of time-stamped waypoints (t, x, y, z, yaw)
-# OUTPUT: A trajectory file encoded as polynomial coefficients
-#
-# REFERENCE: https://github.com/whoenig/uav_trajectories
-# ───────────────────────────────────────────────────────────────
+"""
+───────────────────────────────────────────────────────────────
+Trajectory Optimization Script for UAVs
+
+This script performs trajectory fitting for UAV flight paths by 
+using piecewise polynomial interpolation. It ensures smooth 
+transitions between trajectory segments by enforcing continuity 
+in position and its derivatives (up to order 3).
+
+INPUT:  A CSV file of time-stamped waypoints (t, x, y, z, yaw)
+OUTPUT: A trajectory file encoded as polynomial coefficients
+
+REFERENCE: https://github.com/whoenig/uav_trajectories
+───────────────────────────────────────────────────────────────
+"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -21,7 +23,7 @@ import argparse
 # import scipy.interpolate
 import scipy.optimize
 
-import utils.uav_trajectory as uav_trajectory
+import src.controller.utils.uav_trajectory as uav_trajectory
 
 # computes the difference between current interpolation and desired values
 def func(coefficients, times, values, piece_length):

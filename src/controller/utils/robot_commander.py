@@ -1,13 +1,15 @@
-# ───────────────────────────────────────────────────────────────
-# Gesture-Based Drone Control System
-#
-# This script handles real-time drone control using gesture-based
-# inputs and vision recognition. It supports:
-# - BASIC mode (takeoff, land, record/start trajectory)
-# - FUNCTIONAL mode (search object during flight, take photo)
-# - MJPEG video streaming via Flask
-# - Dynamic gesture-to-trajectory mapping and executio
-# ───────────────────────────────────────────────────────────────
+"""
+───────────────────────────────────────────────────────────────
+Gesture-Based Drone Control System
+
+This script handles real-time drone control using gesture-based
+inputs and vision recognition. It supports:\n
+- BASIC mode (takeoff, land, record/start trajectory)\n
+- FUNCTIONAL mode (search object during flight, take photo)\n
+- MJPEG video streaming via Flask\n
+- Dynamic gesture-to-trajectory mapping and executio\n
+───────────────────────────────────────────────────────────────
+"""
 
 
 from enum import Enum
@@ -21,10 +23,10 @@ import os
 from pynput import keyboard
 import cv2
 import numpy as np
-import utils.general_utils as general_utils
-from utils.gestures import Actions, Gestures, GesturesMapping
-from controller.interfaces.robot_wrapper import RobotWrapper
-import utils.generate_trajectory as generate_trajectory
+import src.controller.utils.general_utils as general_utils
+from src.controller.utils.gestures import Actions, Gestures, GesturesMapping
+from src.controller.interfaces.robot_wrapper import RobotWrapper
+import src.controller.utils.generate_trajectory as generate_trajectory
 from PIL import Image
 
 # ─────────────────────── FLIGHT MODES ───────────────────────

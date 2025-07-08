@@ -1,14 +1,16 @@
-# ───────────────────────────────────────────────────────────────
-# Real-Time Object Recognition with MediaPipe and OpenCV
-#
-# This script implements a GPU-accelerated object detection pipeline
-# using MediaPipe's `ObjectDetector`. Frames are retrieved from a
-# stream queue, processed asynchronously, and displayed with
-# bounding boxes and labels. An external event trigger allows
-# conditional activation of detection.
-#
-# REFERENCE: https://github.com/google/mediapipe/issues/4448
-# ───────────────────────────────────────────────────────────────
+"""
+───────────────────────────────────────────────────────────────
+Real-Time Object Recognition with MediaPipe and OpenCV
+
+This script implements a GPU-accelerated object detection pipeline
+using MediaPipe's `ObjectDetector`. Frames are retrieved from a
+stream queue, processed asynchronously, and displayed with
+bounding boxes and labels. An external event trigger allows
+conditional activation of detection.
+
+REFERENCE: https://github.com/google/mediapipe/issues/4448
+───────────────────────────────────────────────────────────────
+"""
 
 import os
 import sys
