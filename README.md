@@ -1,45 +1,164 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# Drone-WO: Gesture-Based Drone Control with Real-Time Vision
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
-
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
+**Drone-WO** is a modular drone control framework that enables **gesture-based interaction** with drones using **MediaPipe** for vision. It includes real-time gesture and object detection, polynomial trajectory execution, and live video streaming.
 
 ---
 
-## Edit a file
+## 🚀 Features
 
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
-
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
-
----
-
-## Create a file
-
-Next, you’ll add a new file to this repository.
-
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
-
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
+- ✅ Real-time gesture recognition (MediaPipe)
+- ✅ Object detection with bounding box tracking
+- ✅ Unified `RobotWrapper` interface for different drones
+- ✅ Polynomial trajectory generation (minimum snap)
+- ✅ Web video feed via MJPEG Flask server
+- ✅ Two modes: Basic Commands and Functional Controls
+- ✅ Easily extendable for other drone platforms
 
 ---
 
-## Clone a repository
+## 🛠️ Installation
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+### 1. Clone the Repository
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+```bash
+git clone https://christian_mariano-admin@bitbucket.org/neslabpolimi/drone-wo.git
+cd drone-wo
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+```
+
+### 2. Install Python Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. System Requirements
+
+- Python 3.8+
+- OpenCV (`opencv-python`)
+- MediaPipe (with GPU support)
+- djitellopy / cflib
+- ffmpeg (optional, for MediaPipe streaming)
+
+---
+
+## 🎮 How to Run
+
+```bash
+python3 src/main.py
+```
+
+This will:
+
+- Launch gesture and object detection in parallel
+- Start streaming video from the drone
+- Open an MJPEG server at: [http://localhost:5000](http://localhost:5000/)
+- Listen for gestures and control the drone accordingly
+
+---
+
+## ✋ Gesture Commands
+
+| Gesture          | Basic Mode Action     | Functional Mode Action |
+| ---------------- | --------------------- | ---------------------- |
+| 👍 Thumb Up      | Take Off              | –                      |
+| 👎 Thumb Down    | Land                  | –                      |
+| 🤟 I Love You    | Start Trajectory      | Search Object          |
+| ☝️ Pointing Up   | Record New Trajectory | Take Photo             |
+| ✌️ Victory       | Victory Dance         | –                      |
+| ✊ Fist (toggle) | Switch Mode (with 🖐) | Switch Mode (with 🖐)  |
+
+---
+
+## 🎯 Trajectory Recording & Execution
+
+1. Show **Pointing Up** to record a new trajectory in basic mode.
+2. Then show a unique gesture to associate with it (e.g. ✌️).
+3. Later, replay the trajectory by showing **I Love You**, then the same gesture.
+4. Switch to functional mode and start searching an object by showing **I Love You**, followed by gesture used to record trajectory plus object to search.
+
+---
+
+## 📦 Assets Folder
+
+Place the following files in the `assets/` directory:
+
+- `gesture_recognizer.task` (MediaPipe model)
+- `ssd_mobilenet_v2_int8.tflite` (MediaPipe object model)
+- `my_timed_waypoints_yaw.csv` (optional: recorded trajectory)
+- `traj.csv` (auto-generated optimized trajectory)
+
+---
+
+## 🌐 Live MJPEG Feed
+
+Once the system is running, view the live video stream at:
+
+```
+http://localhost:5000/
+```
+
+---
+
+## 🧠 Extending to Other Drones
+
+To add support for a different drone:
+
+1. Subclass `RobotWrapper` in `robot_implementations/`
+2. Implement required methods (`connect`, `takeoff`, `land`, etc.)
+3. Replace `TelloWrapper` with your custom class in `main.py`
+
+---
+
+## 🧩 How the Implementation Works
+
+The Drone-WO system is based on **multiprocessing**, **modular drone control**, and **vision-based gesture detection**.
+
+### 1. Initialization (`main.py`)
+
+- Sets up inter-process **queues** and **event flags**.
+- Starts:
+  - `gesture_recognizer_function`: for detecting hand gestures.
+  - `object_recognizer_function`: for detecting objects when triggered.
+- Initializes the drone via `TelloWrapper`.
+
+### 2. Gesture Recognition
+
+- Uses **MediaPipe's GestureRecognizer**.
+- Interprets gestures like 👍, ✌️, 🤟.
+- Maps gestures to drone commands via `GesturesMapping`.
+- Sends commands to a shared queue.
+
+### 3. Object Detection
+
+- Uses MediaPipe's object detector.
+- Detected objects are sent via `result_object_queue` for further action.
+
+### 4. Drone Abstraction with `RobotWrapper`
+
+- Defines platform-independent interface: `connect()`, `takeoff()`, `land()`, etc.
+- `TelloWrapper` implements this for DJI Tello via `djitellopy`.
+- Can be subclassed for other drones (e.g. Crazyflie).
+
+### 5. Command Loop (`robot_commander.py`)
+
+- Interprets gestures and acts based on current mode:
+  - **Basic Mode**: takeoff, land, record/play trajectories.
+  - **Functional Mode**: object recognition during flight.
+- Gesture sequence (🖐 ✊ 🖐 ✊) toggles modes.
+- Object tracking interrupts trajectory to focus on target.
+
+### 6. Trajectory Handling
+
+- Waypoints are recorded live and saved as CSV.
+- `generate_trajectory.py` generates minimum-snap polynomial trajectory.
+- Trajectories are linked to gestures for fast replay.
+
+### 7. MJPEG Streaming (Flask)
+
+- Streams video feed from the drone to `http://localhost:5000`.
+- Helps with debugging and live monitoring.
+
+# Documentation
+
+docs directory that can be visualized by running `*xdg-open docs/src/index.html` or\* directly through this link [https://ornate-pastelito-4bd35a.netlify.app/](https://ornate-pastelito-4bd35a.netlify.app/).

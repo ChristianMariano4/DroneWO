@@ -1,4 +1,3 @@
-# Required for your tello_wrapper.py
 opencv-python
 djitellopy
 pynput
