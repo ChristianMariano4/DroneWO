@@ -161,4 +161,4 @@ The Drone-WO system is based on **multiprocessing**, **modular drone control**, 
 
 # Documentation
 
-docs directory that can be visualized by running `*xdg-open docs/src/index.html` or\* directly through this link [https://ornate-pastelito-4bd35a.netlify.app/](https://ornate-pastelito-4bd35a.netlify.app/).
+docs directory that can be visualized by running `xdg-open docs/src/index.html` or directly through this link [https://ornate-pastelito-4bd35a.netlify.app/](https://ornate-pastelito-4bd35a.netlify.app/).
