@@ -148,10 +148,6 @@ through a unified API.
     def get_move_enable(self) -&gt; bool:
         &#34;&#34;&#34;Return whether physical movement is enabled.&#34;&#34;&#34;
         return self.move_enable
-    
-    def add_trajectory(self, gesture, dataTraj):
-        &#34;&#34;&#34;Add new trajectory with given gesture&#34;&#34;&#34;
-        self.gesture_trajectory_mapping.update({gesture : dataTraj})
 
     def get_trajectory(self, gesture) -&gt; list:
         &#34;&#34;&#34;Return trajectory mapped by given gesture&#34;&#34;&#34;
@@ -291,34 +287,20 @@ through a unified API.
         &#34;&#34;&#34;
         Create a trajectory by recording a list of points and map it to a given gesture.
 
-        :param gestrue: ID to associate with the trajectory.
+        :param gesture: gesture to associate with the trajectory.
         :param duration_s: List of points or steps.
         &#34;&#34;&#34;
         pass
 
     @abstractmethod
-    def start_trajectory(self, trajectory_id: int, relative=True):
+    def start_trajectory(self, gesture, relative=True):
         &#34;&#34;&#34;
-        Execute a trajectory.
+        Execute the trajectory mapped by given gesture.
 
-        :param trajectory_id: The ID of the trajectory to run.
+        :param gesture: The gesture of the trajectory to run.
         :param relative: Whether to execute relative to current position.
         &#34;&#34;&#34;
         pass
-
-    # @abstractmethod
-    # def upload_trajectory(self, trajectory_id, trajectory):
-    #     pass
-
-
-    # @abstractmethod
-    # def record_trajectory(self, duration_s): 
-    #     pass
-
-    # @abstractmethod
-    # def run_sequence(drone, trajectory_id, duration):
-    #     &#34;&#34;&#34;Run a trajectory sequence. Must take off if not flying.&#34;&#34;&#34;
-    #     pass
 
      # ─────────────────────── SPECIAL MOTIONS ───────────────────────
 
@@ -428,20 +410,6 @@ Used for object tracking.</p></div>
 </dl>
 <h3>Methods</h3>
 <dl>
-<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory"><code class="name flex">
-<span>def <span class="ident">add_trajectory</span></span>(<span>self, gesture, dataTraj)</span>
-</code></dt>
-<dd>
-<details class="source">
-<summary>
-<span>Expand source code</span>
-</summary>
-<pre><code class="python">def add_trajectory(self, gesture, dataTraj):
-    &#34;&#34;&#34;Add new trajectory with given gesture&#34;&#34;&#34;
-    self.gesture_trajectory_mapping.update({gesture : dataTraj})</code></pre>
-</details>
-<div class="desc"><p>Add new trajectory with given gesture</p></div>
-</dd>
 <dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.connect"><code class="name flex">
 <span>def <span class="ident">connect</span></span>(<span>self)</span>
 </code></dt>
@@ -470,13 +438,13 @@ def create_new_trajectory(self, gesture, duration_s=15):
     &#34;&#34;&#34;
     Create a trajectory by recording a list of points and map it to a given gesture.
 
-    :param gestrue: ID to associate with the trajectory.
+    :param gesture: gesture to associate with the trajectory.
     :param duration_s: List of points or steps.
     &#34;&#34;&#34;
     pass</code></pre>
 </details>
 <div class="desc"><p>Create a trajectory by recording a list of points and map it to a given gesture.</p>
-<p>:param gestrue: ID to associate with the trajectory.
+<p>:param gesture: gesture to associate with the trajectory.
 :param duration_s: List of points or steps.</p></div>
 </dd>
 <dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect"><code class="name flex">
@@ -852,7 +820,7 @@ def start_stream(self):
 <div class="desc"><p>Start the video stream from the drone's onboard camera.</p></div>
 </dd>
 <dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory"><code class="name flex">
-<span>def <span class="ident">start_trajectory</span></span>(<span>self, trajectory_id: int, relative=True)</span>
+<span>def <span class="ident">start_trajectory</span></span>(<span>self, gesture, relative=True)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -860,17 +828,17 @@ def start_stream(self):
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">@abstractmethod
-def start_trajectory(self, trajectory_id: int, relative=True):
+def start_trajectory(self, gesture, relative=True):
     &#34;&#34;&#34;
-    Execute a trajectory.
+    Execute the trajectory mapped by given gesture.
 
-    :param trajectory_id: The ID of the trajectory to run.
+    :param gesture: The gesture of the trajectory to run.
     :param relative: Whether to execute relative to current position.
     &#34;&#34;&#34;
     pass</code></pre>
 </details>
-<div class="desc"><p>Execute a trajectory.</p>
-<p>:param trajectory_id: The ID of the trajectory to run.
+<div class="desc"><p>Execute the trajectory mapped by given gesture.</p>
+<p>:param gesture: The gesture of the trajectory to run.
 :param relative: Whether to execute relative to current position.</p></div>
 </dd>
 <dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.stop_stream"><code class="name flex">
@@ -984,7 +952,6 @@ def victory_motion(self, duration: float):
 <li>
 <h4><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></code></h4>
 <ul class="">
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.connect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.connect">connect</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory">create_new_trajectory</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect">disconnect</a></code></li>

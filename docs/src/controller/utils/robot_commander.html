@@ -79,7 +79,7 @@ inputs and vision recognition. It supports:</p>
 <div class="desc"><p>Adjust image exposure using contrast (alpha) and brightness (beta).</p></div>
 </dd>
 <dt id="src.controller.utils.robot_commander.command_robot"><code class="name flex">
-<span>def <span class="ident">command_robot</span></span>(<span>result_gesture_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>result_object_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>obj_detection_event: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>drone: <a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a>,<br>stream1_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>stream2_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>)</span>
+<span>def <span class="ident">command_robot</span></span>(<span>result_gesture_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>,<br>result_object_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>,<br>obj_detection_event: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>,<br>drone: <a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a>,<br>stream1_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>,<br>stream2_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -166,7 +166,7 @@ inputs and vision recognition. It supports:</p>
                 state = FlightState.BASIC_COMMANDS
             elif state == FlightState.FUNCTION_LEVEL:
                 state = FlightState.BUSY
-                drone.handle_function_level_commands(gesture_command, result_gesture_queue, result_object_queue, obj_detection_event)
+                handle_function_level_commands(drone, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event)
                 while not result_gesture_queue.empty():
                     result_gesture_queue.get_nowait() 
                 state = FlightState.FUNCTION_LEVEL</code></pre>
@@ -180,7 +180,7 @@ inputs and vision recognition. It supports:</p>
 :param stream2_queue: (Unused placeholder).</p></div>
 </dd>
 <dt id="src.controller.utils.robot_commander.handle_basic_commands"><code class="name flex">
-<span>def <span class="ident">handle_basic_commands</span></span>(<span>drone: <a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a>,<br>gesture_command: <a title="src.controller.utils.gestures.Gestures" href="gestures.html#src.controller.utils.gestures.Gestures">Gestures</a>,<br>result_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>)</span>
+<span>def <span class="ident">handle_basic_commands</span></span>(<span>drone: <a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a>,<br>gesture_command: <a title="src.controller.utils.gestures.Gestures" href="gestures.html#src.controller.utils.gestures.Gestures">Gestures</a>,<br>result_queue: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -203,14 +203,14 @@ inputs and vision recognition. It supports:</p>
     if translated_command == Actions.TAKE_OFF:
         print(&#39;[BASIC_COMMANDS] Takeoff command received&#39;)
         if drone.get_move_enable():
-            drone.takeoff(0.8, 4.5)
+            drone.takeoff(0.8, 4.5) # call drone method
         time.sleep(4.5)
         drone.set_is_flying(True)
 
     elif translated_command == Actions.LAND:
         print(&#39;[BASIC_COMMANDS] Land command received&#39;)
         if drone.get_move_enable():
-            drone.land(0.0, 4.5)  # Land smoothly
+            drone.land(0.0, 4.5)  # call drone method
         time.sleep(4.5)
         drone.set_is_flying(False)
 
@@ -240,14 +240,7 @@ inputs and vision recognition. It supports:</p>
                     drone.set_is_flying(False)
                 time.sleep(6.0)
                 recDuration_s = 15
-                drone.record_trajectory(recDuration_s)
-                general_utils.run_command(&#39;python3 utils/generate_trajectory.py assets/my_timed_waypoints_yaw.csv assets/traj.csv --pieces 5&#39;)
-                print(&#39;New trajectory recorded&#39;)
-                print(&#39;uploading trajectory...&#39;)
-                header, dataTraj = general_utils.import_csv(&#39;traj.csv&#39;)
-                drone.add_trajectory(new_traj_gesture, dataTraj)
-                print(f&#39;DICTIONARY: {drone.get_trajectory(new_traj_gesture)}&#39;)
-                drone.sound_effect(7)
+                drone.create_new_trajectory(new_traj_gesture, recDuration_s) # call drone method
             else:
                 print(&#39;No gesture received&#39;)
                 drone.no_motion(duration=0.4)
@@ -276,12 +269,7 @@ inputs and vision recognition. It supports:</p>
             print(f&#39;Gesture: {selected_traj_gesture} received. Looking if corresponding trajectory exists&#39;)
 
             if selected_traj_gesture in drone.get_gesture_trajectory_mapping():
-                print(&#39;Associated trajectory exists. Uploading to cf...&#39;)
-                trajectory_id = 1 #for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie.
-                traj = drone.get_trajectory(selected_traj_gesture)
-                duration = drone.upload_trajectory(trajectory_id, traj) #duration=around 15s
-                print(&#39;Done! duration: &#39;,duration)
-                drone.run_sequence(trajectory_id=1, duration=duration)
+                duration = drone.start_trajectory(selected_traj_gesture) # call drone method
                 time.sleep(duration)
             else:
                 print(&#39;Invalid gesture. No corresponding trajectory associated&#39;)
@@ -412,11 +400,7 @@ inputs and vision recognition. It supports:</p>
                 obj_to_find = selected_object.categories[0].category_name
                 params.append(obj_to_find)
                 print(f&#39;Executing the action SearchTraj({params})&#39;)
-                trajectory_id=1
-                duration = drone.upload_trajectory(trajectory_id, selected_traj) #duration=around 15s
-                print(&#39;Uploading done! duration: &#39;, duration)
-                print(&#39;Starting executing trajectory...&#39;)
-                drone.run_sequence(trajectory_id=1, duration=duration)
+                duration = drone.start_trajectory(params[0]) # call drone method to start trajectory
                 time.sleep(4.0)
                 
                 timeout_duration = duration
@@ -484,11 +468,7 @@ inputs and vision recognition. It supports:</p>
         
         time.sleep(1.0)
         print(f&#39;Executing the action SearchTraj({params})&#39;)
-        trajectory_id=1
-        duration = drone.upload_trajectory(trajectory_id, selected_traj) #duration=around 15s
-        print(&#39;Done! duration: &#39;,duration)
-        print(&#39;Starting executing trajectory...&#39;)
-        drone.run_sequence(trajectory_id=1, duration=duration)
+        duration = drone.start_trajectory(params[0])
         time.sleep(duration)
 
     elif translated_command == Actions.NOT_DEFINED:

@@ -319,7 +319,7 @@ shared multiprocessing queues.</p>
 </dd>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper"><code class="flex name class">
 <span>class <span class="ident">CrazyflieWrapper</span></span>
-<span>(</span><span>stream1_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>stream2_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>move_enable: bool = False)</span>
+<span>(</span><span>stream1_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>,<br>stream2_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7e24d689eea0>>,<br>move_enable: bool = False)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -584,20 +584,24 @@ shared multiprocessing queues.</p>
     # ───── TRAJECTORY MANAGEMENT ─────
 
     def get_move_enable(self):
+        &#34;&#34;&#34;Return whether drone movement is enabled (bool).&#34;&#34;&#34;
         return self.move_enable
     
     def get_is_flying(self):
+        &#34;&#34;&#34;Return the current flight status (True if flying, False otherwise).&#34;&#34;&#34;
         return self.is_flying
     
     def set_is_flying(self, value):
+        &#34;&#34;&#34;Set the internal flag indicating whether the drone is flying.&#34;&#34;&#34;
         self.is_flying = value
     
-    def create_new_trajectory(self, gesture, duration_s=15) -&gt; Tuple[bool, bool]:
-        utils.print_t(f&#34;New trajectory creation ... associated with gesture {gesture}&#34;)
-        if self.get_move_enable() and self.get_is_flying():
-            self.land(height=0.0, duration=4.5)
-            self.set_is_flying(False)
-        time.sleep(6.0)
+    def create_new_trajectory(self, gesture, duration_s=15):
+        &#34;&#34;&#34;
+        Record a new trajectory and associate it with a gesture.
+
+        :param gesture: The name of the gesture to associate the trajectory with.
+        :param duration_s: Duration of the trajectory recording in seconds.
+        &#34;&#34;&#34;
         self._record_trajectory(duration_s)
         utils.run_command(&#39;python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5&#39;)
         print(&#39;New trajectory recorded&#39;)
@@ -606,9 +610,13 @@ shared multiprocessing queues.</p>
         self.gesture_trajectory_mapping.update({gesture: dataTraj})
         print(f&#39;DICTIONARY: {self.gesture_trajectory_mapping}&#39;)
         self.sound_effect(7)
-        return True, False
 
     def _record_trajectory(self, duration_s):
+        &#34;&#34;&#34;
+        Record drone position logs over time and save them to a CSV file.
+
+        :param duration_s: Duration in seconds to record the trajectory.
+        &#34;&#34;&#34;
         from cflib.crazyflie.log import LogConfig
 
         lg_stab = LogConfig(name=&#39;Stabilizer&#39;, period_in_ms=500)
@@ -640,7 +648,50 @@ shared multiprocessing queues.</p>
                     print(&#34;CSV saved.&#34;)
                     break
 
+    def _define_trajectory(self, trajectory_id, traj_data):
+        &#34;&#34;&#34;
+        Define a trajectory in the Crazyflie memory.
+
+        :param trajectory_id: Integer ID for the trajectory.
+        :param traj_data: List of trajectory segments.
+        &#34;&#34;&#34;
+        self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
+
+    def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
+        &#34;&#34;&#34;
+        Start a pre-defined trajectory.
+
+        :param trajectory_id: ID of the trajectory to start.
+        :param time_scale: Scale factor to slow down or speed up the trajectory.
+        :param relative: If True, trajectory is interpreted relative to current position.
+        &#34;&#34;&#34;
+        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
+
+    def _run_sequence(self, trajectory_id, duration):
+        &#34;&#34;&#34;
+        Run a trajectory sequence, initiating takeoff if not already flying.
+
+        :param trajectory_id: ID of the trajectory.
+        :param duration: Duration of the trajectory in seconds.
+        &#34;&#34;&#34;
+        if not self.is_flying:
+            utils.print_t(&#34;_run_sequence function before taking off&#34;)
+            self.takeoff(height=0.4, duration=2.0)
+            utils.print_t(&#34;_run_sequence function after taking off&#34;)
+            time.sleep(2.0)
+            self.is_flying = True
+        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
+        # Wait for trajectory to complete
+        time.sleep(duration + 1.0)  # Add buffer time
+
     def _upload_trajectory(self, trajectory_id, trajectory):
+        &#34;&#34;&#34;
+        Upload a trajectory to the drone and define it.
+
+        :param trajectory_id: ID of the trajectory.
+        :param trajectory: List of CSV-based trajectory rows.
+        :return: Total duration of the trajectory.
+        &#34;&#34;&#34;
         trajectory_mem = self.cf.mem.get_mems(MemoryElement.TYPE_TRAJ)[0]
         trajectory_mem.trajectory = []
         total_duration = 0
@@ -660,34 +711,26 @@ shared multiprocessing queues.</p>
         self._define_trajectory(trajectory_id, trajectory_mem.trajectory)
         return total_duration
 
-    def _define_trajectory(self, trajectory_id, traj_data):
-        self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
+    def start_trajectory(self, gesture, relative=True):
+        &#34;&#34;&#34;
+        Start the trajectory associated with a gesture.
 
-    def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
-        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
-
-    def _run_sequence(self, trajectory_id, duration):
-        if not self.is_flying:
-            utils.print_t(&#34;_run_sequence function before taking off&#34;)
-            self.takeoff(height=0.4, duration=2.0)
-            utils.print_t(&#34;_run_sequence function after taking off&#34;)
-            time.sleep(2.0)
-            self.is_flying = True
-        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
-        # Wait for trajectory to complete
-        time.sleep(duration + 1.0)  # Add buffer time
-
-    def start_trajectory(self, gesture) -&gt; Tuple[bool, bool]:
+        :param gesture: Name of the gesture.
+        :return: Duration of the executed trajectory.
+        &#34;&#34;&#34;
         print(&#39;[BASIC_COMMANDS] Start trajectory command received&#39;)
         traj = self.gesture_trajectory_mapping.get(gesture)
-        print(traj)
-        trajectory_id = 1  # for now we overwrite the trajectory every time
+        # print(traj)
+        trajectory_id = 1  # for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie
         duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
         print(&#39;Done! duration: &#39;, duration)
         self._run_sequence(trajectory_id=1, duration=duration)
-        return True, False
+        return duration
 
     def reset_kalman_estimator(self):
+        &#34;&#34;&#34;
+        Reset and stabilize the Kalman filter used for position estimation.
+        &#34;&#34;&#34;
         self.cf.param.set_value(&#39;kalman.resetEstimation&#39;, &#39;1&#39;)
         time.sleep(0.5)
         self.cf.param.set_value(&#39;kalman.resetEstimation&#39;, &#39;0&#39;)
@@ -744,10 +787,16 @@ shared multiprocessing queues.</p>
     # ───── SCREEN CENTER ACCESSORS (Optional) ─────
     @staticmethod
     def get_CENTER_SCREEN_X():
+        &#34;&#34;&#34;
+        :return: X coordinate of the screen center used for object detection.
+        &#34;&#34;&#34;
         return CENTER_SCREEN_X
 
     @staticmethod
     def get_CENTER_SCREEN_Y():
+        &#34;&#34;&#34;
+        :return: Y coordinate of the screen center used for object detection.
+        &#34;&#34;&#34;
         return CENTER_SCREEN_Y</code></pre>
 </details>
 <div class="desc"><p>Concrete implementation of RobotWrapper for Crazyflie drones using cflib.
@@ -760,6 +809,43 @@ If False, it may simulate motion.</p></div>
 <li><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></li>
 <li>abc.ABC</li>
 </ul>
+<h3>Static methods</h3>
+<dl>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_CENTER_SCREEN_X"><code class="name flex">
+<span>def <span class="ident">get_CENTER_SCREEN_X</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+def get_CENTER_SCREEN_X():
+    &#34;&#34;&#34;
+    :return: X coordinate of the screen center used for object detection.
+    &#34;&#34;&#34;
+    return CENTER_SCREEN_X</code></pre>
+</details>
+<div class="desc"><p>:return: X coordinate of the screen center used for object detection.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_CENTER_SCREEN_Y"><code class="name flex">
+<span>def <span class="ident">get_CENTER_SCREEN_Y</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+def get_CENTER_SCREEN_Y():
+    &#34;&#34;&#34;
+    :return: Y coordinate of the screen center used for object detection.
+    &#34;&#34;&#34;
+    return CENTER_SCREEN_Y</code></pre>
+</details>
+<div class="desc"><p>:return: Y coordinate of the screen center used for object detection.</p></div>
+</dd>
+</dl>
 <h3>Methods</h3>
 <dl>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.connect"><code class="name flex">
@@ -802,6 +888,34 @@ If False, it may simulate motion.</p></div>
 </details>
 <div class="desc"><p>Connect to the Crazyflie</p></div>
 </dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.create_new_trajectory"><code class="name flex">
+<span>def <span class="ident">create_new_trajectory</span></span>(<span>self, gesture, duration_s=15)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def create_new_trajectory(self, gesture, duration_s=15):
+    &#34;&#34;&#34;
+    Record a new trajectory and associate it with a gesture.
+
+    :param gesture: The name of the gesture to associate the trajectory with.
+    :param duration_s: Duration of the trajectory recording in seconds.
+    &#34;&#34;&#34;
+    self._record_trajectory(duration_s)
+    utils.run_command(&#39;python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5&#39;)
+    print(&#39;New trajectory recorded&#39;)
+    print(&#39;uploading trajectory...&#39;)
+    header, dataTraj = utils.import_csv(&#39;traj.csv&#39;)
+    self.gesture_trajectory_mapping.update({gesture: dataTraj})
+    print(f&#39;DICTIONARY: {self.gesture_trajectory_mapping}&#39;)
+    self.sound_effect(7)</code></pre>
+</details>
+<div class="desc"><p>Record a new trajectory and associate it with a gesture.</p>
+<p>:param gesture: The name of the gesture to associate the trajectory with.
+:param duration_s: Duration of the trajectory recording in seconds.</p></div>
+</dd>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.disconnect"><code class="name flex">
 <span>def <span class="ident">disconnect</span></span>(<span>self)</span>
 </code></dt>
@@ -833,6 +947,34 @@ If False, it may simulate motion.</p></div>
     return _FrameReader(self.frame_buffer_q)</code></pre>
 </details>
 <div class="desc"><p>Return a frame reader to retrieve latest enhanced video frame.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_is_flying"><code class="name flex">
+<span>def <span class="ident">get_is_flying</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_is_flying(self):
+    &#34;&#34;&#34;Return the current flight status (True if flying, False otherwise).&#34;&#34;&#34;
+    return self.is_flying</code></pre>
+</details>
+<div class="desc"><p>Return the current flight status (True if flying, False otherwise).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_move_enable"><code class="name flex">
+<span>def <span class="ident">get_move_enable</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_move_enable(self):
+    &#34;&#34;&#34;Return whether drone movement is enabled (bool).&#34;&#34;&#34;
+    return self.move_enable</code></pre>
+</details>
+<div class="desc"><p>Return whether drone movement is enabled (bool).</p></div>
 </dd>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_pose"><code class="name flex">
 <span>def <span class="ident">get_pose</span></span>(<span>self)</span>
@@ -1048,6 +1190,60 @@ If False, it may simulate motion.</p></div>
 </details>
 <div class="desc"><p>Perform a playful motion (oscillating spin) if in-flight.</p></div>
 </dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.reset_kalman_estimator"><code class="name flex">
+<span>def <span class="ident">reset_kalman_estimator</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def reset_kalman_estimator(self):
+    &#34;&#34;&#34;
+    Reset and stabilize the Kalman filter used for position estimation.
+    &#34;&#34;&#34;
+    self.cf.param.set_value(&#39;kalman.resetEstimation&#39;, &#39;1&#39;)
+    time.sleep(0.5)
+    self.cf.param.set_value(&#39;kalman.resetEstimation&#39;, &#39;0&#39;)
+    time.sleep(1.0)
+    print(&#39;Waiting for estimator to find position...&#39;)
+
+    log_config = LogConfig(name=&#39;Kalman Variance&#39;, period_in_ms=500)
+    log_config.add_variable(&#39;kalman.varPX&#39;, &#39;float&#39;)
+    log_config.add_variable(&#39;kalman.varPY&#39;, &#39;float&#39;)
+    log_config.add_variable(&#39;kalman.varPZ&#39;, &#39;float&#39;)
+
+    var_y_history = [1000] * 10
+    var_x_history = [1000] * 10
+    var_z_history = [1000] * 10
+
+    threshold = 0.001
+
+    with SyncLogger(self.scf, log_config) as logger:
+        for log_entry in logger:
+            data = log_entry[1]
+
+            var_x_history.append(data[&#39;kalman.varPX&#39;])
+            var_x_history.pop(0)
+            var_y_history.append(data[&#39;kalman.varPY&#39;])
+            var_y_history.pop(0)
+            var_z_history.append(data[&#39;kalman.varPZ&#39;])
+            var_z_history.pop(0)
+
+            min_x = min(var_x_history)
+            max_x = max(var_x_history)
+            min_y = min(var_y_history)
+            max_y = max(var_y_history)
+            min_z = min(var_z_history)
+            max_z = max(var_z_history)
+
+            if (max_x - min_x) &lt; threshold and (
+                    max_y - min_y) &lt; threshold and (
+                    max_z - min_z) &lt; threshold:
+                break</code></pre>
+</details>
+<div class="desc"><p>Reset and stabilize the Kalman filter used for position estimation.</p></div>
+</dd>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.rotate_360"><code class="name flex">
 <span>def <span class="ident">rotate_360</span></span>(<span>self, duration=2.0)</span>
 </code></dt>
@@ -1067,6 +1263,20 @@ If False, it may simulate motion.</p></div>
         print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)</code></pre>
 </details>
 <div class="desc"><p>Perform a 360-degree rotation.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.set_is_flying"><code class="name flex">
+<span>def <span class="ident">set_is_flying</span></span>(<span>self, value)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def set_is_flying(self, value):
+    &#34;&#34;&#34;Set the internal flag indicating whether the drone is flying.&#34;&#34;&#34;
+    self.is_flying = value</code></pre>
+</details>
+<div class="desc"><p>Set the internal flag indicating whether the drone is flying.</p></div>
 </dd>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.sound_effect"><code class="name flex">
 <span>def <span class="ident">sound_effect</span></span>(<span>self, value)</span>
@@ -1112,6 +1322,34 @@ If False, it may simulate motion.</p></div>
             self.stream_on = False</code></pre>
 </details>
 <div class="desc"><p>Start AI-deck's video stream and attach background streaming thread.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_trajectory"><code class="name flex">
+<span>def <span class="ident">start_trajectory</span></span>(<span>self, gesture, relative=True)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def start_trajectory(self, gesture, relative=True):
+    &#34;&#34;&#34;
+    Start the trajectory associated with a gesture.
+
+    :param gesture: Name of the gesture.
+    :return: Duration of the executed trajectory.
+    &#34;&#34;&#34;
+    print(&#39;[BASIC_COMMANDS] Start trajectory command received&#39;)
+    traj = self.gesture_trajectory_mapping.get(gesture)
+    # print(traj)
+    trajectory_id = 1  # for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie
+    duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
+    print(&#39;Done! duration: &#39;, duration)
+    self._run_sequence(trajectory_id=1, duration=duration)
+    return duration</code></pre>
+</details>
+<div class="desc"><p>Start the trajectory associated with a gesture.</p>
+<p>:param gesture: Name of the gesture.
+:return: Duration of the executed trajectory.</p></div>
 </dd>
 <dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.stop_stream"><code class="name flex">
 <span>def <span class="ident">stop_stream</span></span>(<span>self)</span>
@@ -1226,20 +1464,11 @@ If False, it may simulate motion.</p></div>
 <ul class="hlist">
 <li><code><b><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></b></code>:
 <ul class="hlist">
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory">create_new_trajectory</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping">get_gesture_trajectory_mapping</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying">get_is_flying</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable">get_move_enable</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_running" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_running">get_running</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory">get_trajectory</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator">reset_kalman_estimator</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying">set_is_flying</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable">set_move_enable</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_running" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_running">set_running</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory">start_trajectory</a></code></li>
 </ul>
 </li>
 </ul>
@@ -1277,10 +1506,15 @@ If False, it may simulate motion.</p></div>
 </li>
 <li>
 <h4><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper">CrazyflieWrapper</a></code></h4>
-<ul class="two-column">
+<ul class="">
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.connect" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.connect">connect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.create_new_trajectory" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.create_new_trajectory">create_new_trajectory</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.disconnect" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.disconnect">disconnect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_CENTER_SCREEN_X" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_CENTER_SCREEN_Y" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_frame_reader" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_frame_reader">get_frame_reader</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_is_flying" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_is_flying">get_is_flying</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_move_enable" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_move_enable">get_move_enable</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_pose" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_pose">get_pose</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.go_to" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.go_to">go_to</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.keep_active" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.keep_active">keep_active</a></code></li>
@@ -1292,9 +1526,12 @@ If False, it may simulate motion.</p></div>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_right" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_right">move_right</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_up" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_up">move_up</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.no_motion" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.no_motion">no_motion</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.reset_kalman_estimator" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.reset_kalman_estimator">reset_kalman_estimator</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.rotate_360" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.rotate_360">rotate_360</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.set_is_flying" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.set_is_flying">set_is_flying</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.sound_effect" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.sound_effect">sound_effect</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_stream" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_stream">start_stream</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_trajectory" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_trajectory">start_trajectory</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.stop_stream" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.stop_stream">stop_stream</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.takeoff" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.takeoff">takeoff</a></code></li>
 <li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_ccw" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_ccw">turn_ccw</a></code></li>
