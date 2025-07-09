@@ -1,5 +1,6 @@
 opencv-python
 djitellopy
+cflib
 pynput
 mediapipe
 flask
