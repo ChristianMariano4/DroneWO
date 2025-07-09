@@ -222,7 +222,7 @@ class RobotWrapper(ABC):
         pass
 
     @abstractmethod
-    def start_trajectory(self, trajectory_id: int):
+    def start_trajectory(self, trajectory_id: int, relative=True):
         """
         Execute a trajectory.
 
