@@ -28,7 +28,7 @@ import threading
 import multiprocessing
 import queue
 
-import src.controller.utils as utils
+import src.controller.utils.general_utils as utils
 from src.controller.interfaces.robot_wrapper import RobotWrapper
 
 import cflib.crtp
@@ -529,15 +529,24 @@ class CrazyflieWrapper(RobotWrapper):
     # ───── TRAJECTORY MANAGEMENT ─────
 
     def get_move_enable(self):
+        """Return whether drone movement is enabled (bool)."""
         return self.move_enable
     
     def get_is_flying(self):
+        """Return the current flight status (True if flying, False otherwise)."""
         return self.is_flying
     
     def set_is_flying(self, value):
+        """Set the internal flag indicating whether the drone is flying."""
         self.is_flying = value
     
     def create_new_trajectory(self, gesture, duration_s=15):
+        """
+        Record a new trajectory and associate it with a gesture.
+
+        :param gesture: The name of the gesture to associate the trajectory with.
+        :param duration_s: Duration of the trajectory recording in seconds.
+        """
         self._record_trajectory(duration_s)
         utils.run_command('python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5')
         print('New trajectory recorded')
@@ -548,6 +557,11 @@ class CrazyflieWrapper(RobotWrapper):
         self.sound_effect(7)
 
     def _record_trajectory(self, duration_s):
+        """
+        Record drone position logs over time and save them to a CSV file.
+
+        :param duration_s: Duration in seconds to record the trajectory.
+        """
         from cflib.crazyflie.log import LogConfig
 
         lg_stab = LogConfig(name='Stabilizer', period_in_ms=500)
@@ -580,12 +594,31 @@ class CrazyflieWrapper(RobotWrapper):
                     break
 
     def _define_trajectory(self, trajectory_id, traj_data):
+        """
+        Define a trajectory in the Crazyflie memory.
+
+        :param trajectory_id: Integer ID for the trajectory.
+        :param traj_data: List of trajectory segments.
+        """
         self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
 
     def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
+        """
+        Start a pre-defined trajectory.
+
+        :param trajectory_id: ID of the trajectory to start.
+        :param time_scale: Scale factor to slow down or speed up the trajectory.
+        :param relative: If True, trajectory is interpreted relative to current position.
+        """
         self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
 
     def _run_sequence(self, trajectory_id, duration):
+        """
+        Run a trajectory sequence, initiating takeoff if not already flying.
+
+        :param trajectory_id: ID of the trajectory.
+        :param duration: Duration of the trajectory in seconds.
+        """
         if not self.is_flying:
             utils.print_t("_run_sequence function before taking off")
             self.takeoff(height=0.4, duration=2.0)
@@ -597,6 +630,13 @@ class CrazyflieWrapper(RobotWrapper):
         time.sleep(duration + 1.0)  # Add buffer time
 
     def _upload_trajectory(self, trajectory_id, trajectory):
+        """
+        Upload a trajectory to the drone and define it.
+
+        :param trajectory_id: ID of the trajectory.
+        :param trajectory: List of CSV-based trajectory rows.
+        :return: Total duration of the trajectory.
+        """
         trajectory_mem = self.cf.mem.get_mems(MemoryElement.TYPE_TRAJ)[0]
         trajectory_mem.trajectory = []
         total_duration = 0
@@ -616,7 +656,13 @@ class CrazyflieWrapper(RobotWrapper):
         self._define_trajectory(trajectory_id, trajectory_mem.trajectory)
         return total_duration
 
-    def start_trajectory(self, gesture):
+    def start_trajectory(self, gesture, relative=True):
+        """
+        Start the trajectory associated with a gesture.
+
+        :param gesture: Name of the gesture.
+        :return: Duration of the executed trajectory.
+        """
         print('[BASIC_COMMANDS] Start trajectory command received')
         traj = self.gesture_trajectory_mapping.get(gesture)
         # print(traj)
@@ -627,6 +673,9 @@ class CrazyflieWrapper(RobotWrapper):
         return duration
 
     def reset_kalman_estimator(self):
+        """
+        Reset and stabilize the Kalman filter used for position estimation.
+        """
         self.cf.param.set_value('kalman.resetEstimation', '1')
         time.sleep(0.5)
         self.cf.param.set_value('kalman.resetEstimation', '0')
@@ -683,8 +732,14 @@ class CrazyflieWrapper(RobotWrapper):
     # ───── SCREEN CENTER ACCESSORS (Optional) ─────
     @staticmethod
     def get_CENTER_SCREEN_X():
+        """
+        :return: X coordinate of the screen center used for object detection.
+        """
         return CENTER_SCREEN_X
 
     @staticmethod
     def get_CENTER_SCREEN_Y():
+        """
+        :return: Y coordinate of the screen center used for object detection.
+        """
         return CENTER_SCREEN_Y

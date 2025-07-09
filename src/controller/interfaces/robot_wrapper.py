@@ -218,7 +218,7 @@ class RobotWrapper(ABC):
         pass
 
     @abstractmethod
-    def start_trajectory(self, gesture):
+    def start_trajectory(self, gesture, relative=True):
         """
         Execute the trajectory mapped by given gesture.
 
