@@ -537,12 +537,7 @@ class CrazyflieWrapper(RobotWrapper):
     def set_is_flying(self, value):
         self.is_flying = value
     
-    def create_new_trajectory(self, gesture, duration_s=15) -> Tuple[bool, bool]:
-        utils.print_t(f"New trajectory creation ... associated with gesture {gesture}")
-        if self.get_move_enable() and self.get_is_flying():
-            self.land(height=0.0, duration=4.5)
-            self.set_is_flying(False)
-        time.sleep(6.0)
+    def create_new_trajectory(self, gesture, duration_s=15):
         self._record_trajectory(duration_s)
         utils.run_command('python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5')
         print('New trajectory recorded')
@@ -551,7 +546,6 @@ class CrazyflieWrapper(RobotWrapper):
         self.gesture_trajectory_mapping.update({gesture: dataTraj})
         print(f'DICTIONARY: {self.gesture_trajectory_mapping}')
         self.sound_effect(7)
-        return True, False
 
     def _record_trajectory(self, duration_s):
         from cflib.crazyflie.log import LogConfig
@@ -585,6 +579,23 @@ class CrazyflieWrapper(RobotWrapper):
                     print("CSV saved.")
                     break
 
+    def _define_trajectory(self, trajectory_id, traj_data):
+        self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
+
+    def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
+        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
+
+    def _run_sequence(self, trajectory_id, duration):
+        if not self.is_flying:
+            utils.print_t("_run_sequence function before taking off")
+            self.takeoff(height=0.4, duration=2.0)
+            utils.print_t("_run_sequence function after taking off")
+            time.sleep(2.0)
+            self.is_flying = True
+        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
+        # Wait for trajectory to complete
+        time.sleep(duration + 1.0)  # Add buffer time
+
     def _upload_trajectory(self, trajectory_id, trajectory):
         trajectory_mem = self.cf.mem.get_mems(MemoryElement.TYPE_TRAJ)[0]
         trajectory_mem.trajectory = []
@@ -605,32 +616,15 @@ class CrazyflieWrapper(RobotWrapper):
         self._define_trajectory(trajectory_id, trajectory_mem.trajectory)
         return total_duration
 
-    def _define_trajectory(self, trajectory_id, traj_data):
-        self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
-
-    def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
-        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
-
-    def _run_sequence(self, trajectory_id, duration):
-        if not self.is_flying:
-            utils.print_t("_run_sequence function before taking off")
-            self.takeoff(height=0.4, duration=2.0)
-            utils.print_t("_run_sequence function after taking off")
-            time.sleep(2.0)
-            self.is_flying = True
-        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
-        # Wait for trajectory to complete
-        time.sleep(duration + 1.0)  # Add buffer time
-
-    def start_trajectory(self, gesture) -> Tuple[bool, bool]:
+    def start_trajectory(self, gesture):
         print('[BASIC_COMMANDS] Start trajectory command received')
         traj = self.gesture_trajectory_mapping.get(gesture)
-        print(traj)
-        trajectory_id = 1  # for now we overwrite the trajectory every time
+        # print(traj)
+        trajectory_id = 1  # for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie
         duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
         print('Done! duration: ', duration)
         self._run_sequence(trajectory_id=1, duration=duration)
-        return True, False
+        return duration
 
     def reset_kalman_estimator(self):
         self.cf.param.set_value('kalman.resetEstimation', '1')

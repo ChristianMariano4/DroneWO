@@ -73,10 +73,6 @@ class RobotWrapper(ABC):
     def get_move_enable(self) -> bool:
         """Return whether physical movement is enabled."""
         return self.move_enable
-    
-    def add_trajectory(self, gesture, dataTraj):
-        """Add new trajectory with given gesture"""
-        self.gesture_trajectory_mapping.update({gesture : dataTraj})
 
     def get_trajectory(self, gesture) -> list:
         """Return trajectory mapped by given gesture"""
@@ -216,34 +212,20 @@ class RobotWrapper(ABC):
         """
         Create a trajectory by recording a list of points and map it to a given gesture.
 
-        :param gestrue: ID to associate with the trajectory.
+        :param gesture: gesture to associate with the trajectory.
         :param duration_s: List of points or steps.
         """
         pass
 
     @abstractmethod
-    def start_trajectory(self, trajectory_id: int, relative=True):
+    def start_trajectory(self, gesture):
         """
-        Execute a trajectory.
+        Execute the trajectory mapped by given gesture.
 
-        :param trajectory_id: The ID of the trajectory to run.
+        :param gesture: The gesture of the trajectory to run.
         :param relative: Whether to execute relative to current position.
         """
         pass
-
-    # @abstractmethod
-    # def upload_trajectory(self, trajectory_id, trajectory):
-    #     pass
-
-
-    # @abstractmethod
-    # def record_trajectory(self, duration_s): 
-    #     pass
-
-    # @abstractmethod
-    # def run_sequence(drone, trajectory_id, duration):
-    #     """Run a trajectory sequence. Must take off if not flying."""
-    #     pass
 
      # ─────────────────────── SPECIAL MOTIONS ───────────────────────
 

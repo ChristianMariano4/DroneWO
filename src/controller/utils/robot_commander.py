@@ -123,14 +123,14 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
     if translated_command == Actions.TAKE_OFF:
         print('[BASIC_COMMANDS] Takeoff command received')
         if drone.get_move_enable():
-            drone.takeoff(0.8, 4.5)
+            drone.takeoff(0.8, 4.5) # call drone method
         time.sleep(4.5)
         drone.set_is_flying(True)
 
     elif translated_command == Actions.LAND:
         print('[BASIC_COMMANDS] Land command received')
         if drone.get_move_enable():
-            drone.land(0.0, 4.5)  # Land smoothly
+            drone.land(0.0, 4.5)  # call drone method
         time.sleep(4.5)
         drone.set_is_flying(False)
 
@@ -160,14 +160,7 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
                     drone.set_is_flying(False)
                 time.sleep(6.0)
                 recDuration_s = 15
-                drone.record_trajectory(recDuration_s)
-                general_utils.run_command('python3 utils/generate_trajectory.py assets/my_timed_waypoints_yaw.csv assets/traj.csv --pieces 5')
-                print('New trajectory recorded')
-                print('uploading trajectory...')
-                header, dataTraj = general_utils.import_csv('traj.csv')
-                drone.add_trajectory(new_traj_gesture, dataTraj)
-                print(f'DICTIONARY: {drone.get_trajectory(new_traj_gesture)}')
-                drone.sound_effect(7)
+                drone.create_new_trajectory(new_traj_gesture, recDuration_s) # call drone method
             else:
                 print('No gesture received')
                 drone.no_motion(duration=0.4)
@@ -196,12 +189,7 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
             print(f'Gesture: {selected_traj_gesture} received. Looking if corresponding trajectory exists')
 
             if selected_traj_gesture in drone.get_gesture_trajectory_mapping():
-                print('Associated trajectory exists. Uploading to cf...')
-                trajectory_id = 1 #for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie.
-                traj = drone.get_trajectory(selected_traj_gesture)
-                duration = drone.upload_trajectory(trajectory_id, traj) #duration=around 15s
-                print('Done! duration: ',duration)
-                drone.run_sequence(trajectory_id=1, duration=duration)
+                duration = drone.start_trajectory(selected_traj_gesture) # call drone method
                 time.sleep(duration)
             else:
                 print('Invalid gesture. No corresponding trajectory associated')
@@ -316,11 +304,7 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
                 obj_to_find = selected_object.categories[0].category_name
                 params.append(obj_to_find)
                 print(f'Executing the action SearchTraj({params})')
-                trajectory_id=1
-                duration = drone.upload_trajectory(trajectory_id, selected_traj) #duration=around 15s
-                print('Uploading done! duration: ', duration)
-                print('Starting executing trajectory...')
-                drone.run_sequence(trajectory_id=1, duration=duration)
+                duration = drone.start_trajectory(params[0]) # call drone method to start trajectory
                 time.sleep(4.0)
                 
                 timeout_duration = duration
@@ -388,11 +372,7 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
         
         time.sleep(1.0)
         print(f'Executing the action SearchTraj({params})')
-        trajectory_id=1
-        duration = drone.upload_trajectory(trajectory_id, selected_traj) #duration=around 15s
-        print('Done! duration: ',duration)
-        print('Starting executing trajectory...')
-        drone.run_sequence(trajectory_id=1, duration=duration)
+        duration = drone.start_trajectory(params[0])
         time.sleep(duration)
 
     elif translated_command == Actions.NOT_DEFINED:
@@ -482,7 +462,7 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
                 state = FlightState.BASIC_COMMANDS
             elif state == FlightState.FUNCTION_LEVEL:
                 state = FlightState.BUSY
-                drone.handle_function_level_commands(gesture_command, result_gesture_queue, result_object_queue, obj_detection_event)
+                handle_function_level_commands(drone, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event)
                 while not result_gesture_queue.empty():
                     result_gesture_queue.get_nowait() 
                 state = FlightState.FUNCTION_LEVEL
