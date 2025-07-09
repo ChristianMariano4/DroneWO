@@ -71,7 +71,7 @@ shared multiprocessing queues.</p>
 <dl>
 <dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper"><code class="flex name class">
 <span>class <span class="ident">TelloWrapper</span></span>
-<span>(</span><span>stream1_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x754338719e50>>,<br>stream2_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x754338719e50>>,<br>move_enable: bool = False)</span>
+<span>(</span><span>stream1_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>stream2_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>move_enable: bool = False)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -282,6 +282,18 @@ If False, it may simulate motion.</p></div>
     print(f&#34;Battery: {self.tello.get_battery()}&#34;)</code></pre>
 </details>
 <div class="desc"><p>Establishes a connection to the Tello drone and prints battery level.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.define_trajectory"><code class="name flex">
+<span>def <span class="ident">define_trajectory</span></span>(<span>self, trajectory_id, traj_data)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def define_trajectory(self, trajectory_id, traj_data): pass</code></pre>
+</details>
+<div class="desc"></div>
 </dd>
 <dt id="src.controller.robot_implementations.tello_wrapper.TelloWrapper.disconnect"><code class="name flex">
 <span>def <span class="ident">disconnect</span></span>(<span>self)</span>
@@ -582,7 +594,7 @@ If False, it may simulate motion.</p></div>
 <li><code><b><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></b></code>:
 <ul class="hlist">
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory">define_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory">create_new_trajectory</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping">get_gesture_trajectory_mapping</a></code></li>
@@ -621,6 +633,7 @@ If False, it may simulate motion.</p></div>
 <h4><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper">TelloWrapper</a></code></h4>
 <ul class="two-column">
 <li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.connect" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.connect">connect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.define_trajectory" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.define_trajectory">define_trajectory</a></code></li>
 <li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.disconnect" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.disconnect">disconnect</a></code></li>
 <li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.get_frame_reader" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.get_frame_reader">get_frame_reader</a></code></li>
 <li><code><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper.land" href="#src.controller.robot_implementations.tello_wrapper.TelloWrapper.land">land</a></code></li>

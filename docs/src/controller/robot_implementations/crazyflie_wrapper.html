@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>src.controller.robot_implementations.crazyflie_wrapper API documentation</title>
+<meta name="description" content="───────────────────────────────────────────────────────────────
+Crazyflie Drone Wrapper and Video Streaming Handler …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>src.controller.robot_implementations.crazyflie_wrapper</code></h1>
+</header>
+<section id="section-intro">
+<p>───────────────────────────────────────────────────────────────
+Crazyflie Drone Wrapper and Video Streaming Handler</p>
+<p>This module provides an implementation of RobotWrapper for the
+Crazyflie drone using <code>cflib</code>, along with a threaded video
+streaming mechanism that publishes the latest camera frame into
+shared multiprocessing queues.</p>
+<p>Key features:
+- Safe abstraction for Crazyflie flight control
+- Live video streaming via multiprocessing queues from AI-deck
+- Flight motions: takeoff, land, motion, victory, no_motion
+- Trajectory execution and recording capabilities
+───────────────────────────────────────────────────────────────</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.adjust_exposure"><code class="name flex">
+<span>def <span class="ident">adjust_exposure</span></span>(<span>img, alpha=1.0, beta=0)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def adjust_exposure(img, alpha=1.0, beta=0):
+    &#34;&#34;&#34;
+    Adjust the exposure of an image.
+    
+    :param img: Input image
+    :param alpha: Contrast control (1.0-3.0). Higher values increase exposure.
+    :param beta: Brightness control (0-100). Higher values add brightness.
+    :return: Exposure adjusted image
+    &#34;&#34;&#34;
+    # Apply exposure adjustment using the formula: new_img = img * alpha + beta
+    new_img = cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
+    return new_img</code></pre>
+</details>
+<div class="desc"><p>Adjust the exposure of an image.</p>
+<p>:param img: Input image
+:param alpha: Contrast control (1.0-3.0). Higher values increase exposure.
+:param beta: Brightness control (0-100). Higher values add brightness.
+:return: Exposure adjusted image</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.cap_distance"><code class="name flex">
+<span>def <span class="ident">cap_distance</span></span>(<span>distance)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def cap_distance(distance):
+    if distance &lt; MOVEMENT_MIN:
+        return MOVEMENT_MIN
+    elif distance &gt; MOVEMENT_MAX:
+        return MOVEMENT_MAX
+    return distance</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.sharpen_image"><code class="name flex">
+<span>def <span class="ident">sharpen_image</span></span>(<span>img)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def sharpen_image(img):
+    &#34;&#34;&#34;
+    Apply a sharpening filter to an image.
+    
+    :param img: Input image
+    :return: Sharpened image
+    &#34;&#34;&#34;
+    # Define a sharpening kernel
+    kernel = np.array([[0, -1, 0],
+                       [-1, 5, -1],
+                       [0, -1, 0]])
+    
+    # Apply the sharpening filter
+    sharpened = cv2.filter2D(img, -1, kernel)
+    return sharpened</code></pre>
+</details>
+<div class="desc"><p>Apply a sharpening filter to an image.</p>
+<p>:param img: Input image
+:return: Sharpened image</p></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient"><code class="flex name class">
+<span>class <span class="ident">AIDeckClient</span></span>
+<span>(</span><span>ip='192.168.4.1', port=5000)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class AIDeckClient:
+    def __init__(self, ip=&#34;192.168.4.1&#34;, port=5000):
+        self.ip = ip
+        self.port = port
+        self.socket = None
+        self.connected = False
+
+    def connect(self):
+        &#34;&#34;&#34;Open a TCP connection to the AI-deck, which streams image data continuously.&#34;&#34;&#34;
+        try:
+            print(f&#34;Connecting to AI-deck at {self.ip}:{self.port}...&#34;)
+            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self.socket.connect((self.ip, self.port))
+            self.connected = True
+            print(&#34;AI-deck connection established.&#34;)
+        except Exception as e:
+            print(f&#34;Failed to connect to AI-deck: {e}&#34;)
+            self.connected = False
+            raise
+
+    def rx_bytes(self, size):
+        &#34;&#34;&#34;Ensure exactly size bytes are received from the socket&#34;&#34;&#34;
+        data = bytearray()
+        while len(data) &lt; size:
+            chunk = self.socket.recv(size - len(data))
+            if not chunk:
+                raise ConnectionError(&#34;Socket connection broken&#34;)
+            data.extend(chunk)
+        return data
+    
+    def receive_image_packet(self):
+        &#34;&#34;&#34;Receive and parse an image packet from the AI-deck&#34;&#34;&#34;
+        if not self.connected:
+            return None, None, None
+            
+        try:
+            # Get image packet header
+            header = self.rx_bytes(4)
+            length, routing, function = struct.unpack(&#39;&lt;HBB&#39;, header)
+
+            img_header = self.rx_bytes(length - 2)
+            magic, width, height, depth, img_format, size = struct.unpack(&#39;&lt;BHHBBI&#39;, img_header)
+
+            if magic != 0xBC:
+                return None, None, None
+
+            # Start receiving the image, packet by packet
+            img_stream = bytearray()
+            while len(img_stream) &lt; size:
+                packet_header = self.rx_bytes(4)
+                chunk_length, dst, src = struct.unpack(&#39;&lt;HBB&#39;, packet_header)
+                chunk = self.rx_bytes(chunk_length - 2)
+                img_stream.extend(chunk)
+            
+            return img_stream, img_format, (width, height)
+            
+        except Exception as e:
+            print(f&#34;Error receiving image packet: {e}&#34;)
+            return None, None, None
+    
+    def close(self):
+        &#34;&#34;&#34;Close the socket connection&#34;&#34;&#34;
+        if self.socket:
+            self.socket.close()
+            self.connected = False
+            print(&#34;AI-deck connection closed.&#34;)</code></pre>
+</details>
+<div class="desc"></div>
+<h3>Methods</h3>
+<dl>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.close"><code class="name flex">
+<span>def <span class="ident">close</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def close(self):
+    &#34;&#34;&#34;Close the socket connection&#34;&#34;&#34;
+    if self.socket:
+        self.socket.close()
+        self.connected = False
+        print(&#34;AI-deck connection closed.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Close the socket connection</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.connect"><code class="name flex">
+<span>def <span class="ident">connect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def connect(self):
+    &#34;&#34;&#34;Open a TCP connection to the AI-deck, which streams image data continuously.&#34;&#34;&#34;
+    try:
+        print(f&#34;Connecting to AI-deck at {self.ip}:{self.port}...&#34;)
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.socket.connect((self.ip, self.port))
+        self.connected = True
+        print(&#34;AI-deck connection established.&#34;)
+    except Exception as e:
+        print(f&#34;Failed to connect to AI-deck: {e}&#34;)
+        self.connected = False
+        raise</code></pre>
+</details>
+<div class="desc"><p>Open a TCP connection to the AI-deck, which streams image data continuously.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.receive_image_packet"><code class="name flex">
+<span>def <span class="ident">receive_image_packet</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def receive_image_packet(self):
+    &#34;&#34;&#34;Receive and parse an image packet from the AI-deck&#34;&#34;&#34;
+    if not self.connected:
+        return None, None, None
+        
+    try:
+        # Get image packet header
+        header = self.rx_bytes(4)
+        length, routing, function = struct.unpack(&#39;&lt;HBB&#39;, header)
+
+        img_header = self.rx_bytes(length - 2)
+        magic, width, height, depth, img_format, size = struct.unpack(&#39;&lt;BHHBBI&#39;, img_header)
+
+        if magic != 0xBC:
+            return None, None, None
+
+        # Start receiving the image, packet by packet
+        img_stream = bytearray()
+        while len(img_stream) &lt; size:
+            packet_header = self.rx_bytes(4)
+            chunk_length, dst, src = struct.unpack(&#39;&lt;HBB&#39;, packet_header)
+            chunk = self.rx_bytes(chunk_length - 2)
+            img_stream.extend(chunk)
+        
+        return img_stream, img_format, (width, height)
+        
+    except Exception as e:
+        print(f&#34;Error receiving image packet: {e}&#34;)
+        return None, None, None</code></pre>
+</details>
+<div class="desc"><p>Receive and parse an image packet from the AI-deck</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.rx_bytes"><code class="name flex">
+<span>def <span class="ident">rx_bytes</span></span>(<span>self, size)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def rx_bytes(self, size):
+    &#34;&#34;&#34;Ensure exactly size bytes are received from the socket&#34;&#34;&#34;
+    data = bytearray()
+    while len(data) &lt; size:
+        chunk = self.socket.recv(size - len(data))
+        if not chunk:
+            raise ConnectionError(&#34;Socket connection broken&#34;)
+        data.extend(chunk)
+    return data</code></pre>
+</details>
+<div class="desc"><p>Ensure exactly size bytes are received from the socket</p></div>
+</dd>
+</dl>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper"><code class="flex name class">
+<span>class <span class="ident">CrazyflieWrapper</span></span>
+<span>(</span><span>stream1_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>stream2_q: <bound method BaseContext.Queue of <multiprocessing.context.DefaultContext object at 0x7b7abbc9af30>>,<br>move_enable: bool = False)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class CrazyflieWrapper(RobotWrapper):
+    &#34;&#34;&#34;
+    Concrete implementation of RobotWrapper for Crazyflie drones using cflib.
+    Includes movement commands, motion sequences, streaming, and trajectory-based actions.
+    &#34;&#34;&#34;
+    def __init__(self, stream1_q: multiprocessing.Queue, stream2_q: multiprocessing.Queue, move_enable: bool = False):
+        super().__init__(move_enable=move_enable)
+        self.stream1_q = stream1_q
+        self.stream2_q = stream2_q
+        self.frame_buffer_q = queue.Queue()
+        
+        self.cf = Crazyflie(rw_cache=&#39;./cache&#39;)
+        self.streaming_thread = None
+        self.stream_on = False
+        self.connected = False
+        self.link_uri = &#39;radio://0/80/2M/E7E7E7E7E7&#39;
+        self.z_target = 0.5  # Default target height in meters
+        
+        # Video streaming components
+        self.ai_deck_client = None
+
+    # ───── BASIC DRONE CONTROL ─────
+
+    def connect(self):
+        &#34;&#34;&#34;Connect to the Crazyflie&#34;&#34;&#34;
+        cflib.crtp.init_drivers()
+        self.scf = SyncCrazyflie(self.link_uri, cf=self.cf)
+        
+        try:
+            self.scf.open_link()
+            
+            # Wait for stable connection
+            time.sleep(2.0)
+            
+            # Enable high level commander
+            self.scf.cf.param.set_value(&#34;commander.enHighLevel&#34;, &#34;1&#34;)
+            time.sleep(0.5)
+            
+            # Assign commander AFTER connection
+            self.commander = self.scf.cf.high_level_commander
+            
+            # Reset and wait for Kalman estimator stabilization
+            self.reset_kalman_estimator()
+            
+            self.connected = True
+            print(&#34;Connected to Crazyflie - Ready for flight&#34;)
+            
+        except Exception as e:
+            print(f&#34;Connection failed: {e}&#34;)
+            if hasattr(self, &#39;scf&#39;):
+                self.scf.close_link()
+            raise
+
+    def disconnect(self):
+        &#34;&#34;&#34;Stops streaming (if active) and disconnects from the drone.&#34;&#34;&#34;
+        self.stop_stream()
+        if hasattr(self, &#39;scf&#39;) and self.connected:
+            self.scf.close_link()
+        self.connected = False
+        print(&#34;Disconnected from Crazyflie&#34;)
+
+    def takeoff(self, height=0.5, duration=3):
+        &#34;&#34;&#34;Initiates drone takeoff.&#34;&#34;&#34;
+        if self.move_enable:
+            self.commander.takeoff(height, duration)
+            time.sleep(duration)
+            self.is_flying = True
+        else:
+            print(&#34;Command &#39;takeoff&#39; ignored: movement not enabled&#34;)
+
+    def land(self, height=0.0, duration=4.5):
+        &#34;&#34;&#34;Initiates drone landing.&#34;&#34;&#34;
+        if self.move_enable:
+            self.commander.land(height, duration)
+            time.sleep(duration)
+            self.is_flying = False
+        else:
+            print(&#34;Command &#39;land&#39; ignored: movement not enabled&#34;)
+
+    def go_to(self, x, y, z, yaw, duration, relative=True):
+        &#34;&#34;&#34;Move to a specific position.&#34;&#34;&#34;
+        if self.move_enable:
+            self.commander.go_to(x, y, z, yaw, duration, relative)
+        else:
+            print(&#34;Command &#39;go_to&#39; ignored: movement not enabled&#34;)
+
+    # ───── MOVEMENT COMMANDS ─────
+
+    def move_forward(self, distance: int) -&gt; bool:
+        &#34;&#34;&#34;Moves the drone forward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0  # Convert cm to meters
+            self.go_to(dist_m, 0, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;move_forward&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+    
+    def move_backward(self, distance: int) -&gt; bool:
+        &#34;&#34;&#34;Moves the drone backward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(-dist_m, 0, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;move_backward&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+    
+    def move_left(self, distance: int) -&gt; bool:
+        &#34;&#34;&#34;Moves the drone left by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, -dist_m, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;move_left&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+
+    def move_right(self, distance: int) -&gt; bool:
+        &#34;&#34;&#34;Moves the drone right by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, dist_m, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;move_right&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+    
+    def move_up(self, distance: int) -&gt; bool:
+        &#34;&#34;&#34;Moves the drone upward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, 0, dist_m, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;move_up&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+    
+    def move_down(self, distance: int) -&gt; bool:
+        &#34;&#34;&#34;Moves the drone downward by a given distance (in cm).&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, 0, -dist_m, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;move_down&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+
+    def turn_ccw(self, degree: int) -&gt; bool:
+        &#34;&#34;&#34;Rotates the drone counterclockwise by the given number of degrees.&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            angle_rad = math.radians(degree)
+            self.go_to(0, 0, 0, angle_rad, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;turn_ccw&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+
+    def turn_cw(self, degree: int) -&gt; bool:
+        &#34;&#34;&#34;Rotates the drone clockwise by the given number of degrees.&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            angle_rad = math.radians(-degree)
+            self.go_to(0, 0, 0, angle_rad, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print(&#34;Command &#39;turn_cw&#39; ignored: movement not enabled or not flying&#34;)
+            return False
+
+    # ───── SPECIAL MOTION ─────
+
+    def no_motion(self, duration=0.4):
+        &#34;&#34;&#34;
+        Perform a playful motion (oscillating spin) if in-flight.
+        &#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            self.go_to(0, 0, 0, -math.pi / 5, duration)
+            time.sleep(duration)
+            self.go_to(0, 0, 0, 2 * math.pi / 5, duration * 2)
+            time.sleep(duration * 2)
+            self.go_to(0, 0, 0, -math.pi / 5, duration)
+            time.sleep(duration)
+        else:
+            print(&#34;Not in FLIGHT_MODE, or not flying.&#34;)
+
+    def victory_motion(self, duration=0.5):
+        &#34;&#34;&#34;
+        Perform a celebratory up-down movement.
+        &#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            for _ in range(2):
+                self.go_to(0, 0, 0.2, 0, duration)
+                time.sleep(duration)
+                self.go_to(0, 0, -0.2, 0, duration)
+                time.sleep(duration)
+        else:
+            print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)
+
+    def rotate_360(self, duration=2.0):
+        &#34;&#34;&#34;Perform a 360-degree rotation.&#34;&#34;&#34;
+        if self.move_enable and self.is_flying:
+            self.go_to(0, 0, 0, math.pi, duration / 2)
+            time.sleep(duration)
+            self.go_to(0, 0, 0, -math.pi, duration / 2)
+            time.sleep(duration)
+        else:
+            print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)
+
+    # ───── STREAMING CONTROL ─────
+
+    def start_stream(self):
+        &#34;&#34;&#34;Start AI-deck&#39;s video stream and attach background streaming thread.&#34;&#34;&#34;
+        if not self.stream_on:
+            try:
+                if self.ai_deck_client is None:
+                    self.ai_deck_client = AIDeckClient()
+                
+                self.ai_deck_client.connect()
+                
+                self.streaming_thread = _CrazyflieStreamingThread(
+                    self.ai_deck_client, self.stream1_q, self.stream2_q, self.frame_buffer_q
+                )
+                self.streaming_thread.start_streaming()
+                self.stream_on = True
+                print(&#34;[Wrapper] Crazyflie AI-deck video stream started.&#34;)
+                
+            except Exception as e:
+                print(f&#34;Failed to start AI-deck stream: {e}&#34;)
+                self.stream_on = False
+
+    def stop_stream(self):
+        &#34;&#34;&#34;Stop AI-deck&#39;s video stream and terminate streaming thread.&#34;&#34;&#34;
+        if self.stream_on:
+            if self.streaming_thread:
+                self.streaming_thread.stop_streaming()
+                self.streaming_thread.join(timeout=2.0)
+                self.streaming_thread = None
+            
+            if self.ai_deck_client:
+                self.ai_deck_client.close()
+                
+            self.stream_on = False
+            print(&#34;[Wrapper] Crazyflie AI-deck video stream stopped.&#34;)
+
+    def get_frame_reader(self):
+        &#34;&#34;&#34;Return a frame reader to retrieve latest enhanced video frame.&#34;&#34;&#34;
+        return _FrameReader(self.frame_buffer_q)
+
+    # ───── TRAJECTORY MANAGEMENT ─────
+
+    def get_move_enable(self):
+        return self.move_enable
+    
+    def get_is_flying(self):
+        return self.is_flying
+    
+    def set_is_flying(self, value):
+        self.is_flying = value
+    
+    def create_new_trajectory(self, gesture, duration_s=15) -&gt; Tuple[bool, bool]:
+        utils.print_t(f&#34;New trajectory creation ... associated with gesture {gesture}&#34;)
+        if self.get_move_enable() and self.get_is_flying():
+            self.land(height=0.0, duration=4.5)
+            self.set_is_flying(False)
+        time.sleep(6.0)
+        self._record_trajectory(duration_s)
+        utils.run_command(&#39;python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5&#39;)
+        print(&#39;New trajectory recorded&#39;)
+        print(&#39;uploading trajectory...&#39;)
+        header, dataTraj = utils.import_csv(&#39;traj.csv&#39;)
+        self.gesture_trajectory_mapping.update({gesture: dataTraj})
+        print(f&#39;DICTIONARY: {self.gesture_trajectory_mapping}&#39;)
+        self.sound_effect(7)
+        return True, False
+
+    def _record_trajectory(self, duration_s):
+        from cflib.crazyflie.log import LogConfig
+
+        lg_stab = LogConfig(name=&#39;Stabilizer&#39;, period_in_ms=500)
+        for v in [&#39;x&#39;, &#39;y&#39;, &#39;z&#39;, &#39;yaw&#39;]:
+            lg_stab.add_variable(f&#39;stateEstimate.{v}&#39;, &#39;float&#39;)
+
+        timed_waypoints = {&#39;t&#39;: [], &#39;x&#39;: [], &#39;y&#39;: [], &#39;z&#39;: [], &#39;yaw&#39;: []}
+
+        self.sound_effect(3)
+        for count in [&#39;3&#39;, &#39;2&#39;, &#39;1&#39;]:
+            print(count)
+            time.sleep(1)
+        print(&#39;Start recording...&#39;)
+        self.sound_effect(6)
+
+        with SyncLogger(self.scf, lg_stab) as logger:
+            start_time = time.time()
+            end_time = start_time + duration_s
+
+            for log_entry in logger:
+                ts, data, _ = log_entry
+                t = time.time() - start_time
+                for key in timed_waypoints:
+                    if key != &#39;t&#39;:
+                        timed_waypoints[key].append(data[f&#39;stateEstimate.{key}&#39;])
+                timed_waypoints[&#39;t&#39;].append(t)
+                if time.time() &gt; end_time:
+                    utils.save_to_csv(timed_waypoints, &#39;my_timed_waypoints_yaw.csv&#39;)
+                    print(&#34;CSV saved.&#34;)
+                    break
+
+    def _upload_trajectory(self, trajectory_id, trajectory):
+        trajectory_mem = self.cf.mem.get_mems(MemoryElement.TYPE_TRAJ)[0]
+        trajectory_mem.trajectory = []
+        total_duration = 0
+        for row in trajectory:
+            duration = float(row[0])
+            x = Poly4D.Poly(list(map(float, row[1:9])))
+            y = Poly4D.Poly(list(map(float, row[9:17])))
+            z = Poly4D.Poly(list(map(float, row[17:25])))
+            yaw_deg = list(map(float, row[25:33]))
+            yaw_rad = [math.radians(c) for c in yaw_deg]
+            yaw = Poly4D.Poly(yaw_rad)
+            trajectory_mem.trajectory.append(Poly4D(duration, x, y, z, yaw))
+            total_duration += duration
+        if not trajectory_mem.write_data_sync():
+            print(&#39;Upload failed.&#39;)
+            sys.exit(1)
+        self._define_trajectory(trajectory_id, trajectory_mem.trajectory)
+        return total_duration
+
+    def _define_trajectory(self, trajectory_id, traj_data):
+        self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
+
+    def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
+        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
+
+    def _run_sequence(self, trajectory_id, duration):
+        if not self.is_flying:
+            utils.print_t(&#34;_run_sequence function before taking off&#34;)
+            self.takeoff(height=0.4, duration=2.0)
+            utils.print_t(&#34;_run_sequence function after taking off&#34;)
+            time.sleep(2.0)
+            self.is_flying = True
+        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
+        # Wait for trajectory to complete
+        time.sleep(duration + 1.0)  # Add buffer time
+
+    def start_trajectory(self, gesture) -&gt; Tuple[bool, bool]:
+        print(&#39;[BASIC_COMMANDS] Start trajectory command received&#39;)
+        traj = self.gesture_trajectory_mapping.get(gesture)
+        print(traj)
+        trajectory_id = 1  # for now we overwrite the trajectory every time
+        duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
+        print(&#39;Done! duration: &#39;, duration)
+        self._run_sequence(trajectory_id=1, duration=duration)
+        return True, False
+
+    def reset_kalman_estimator(self):
+        self.cf.param.set_value(&#39;kalman.resetEstimation&#39;, &#39;1&#39;)
+        time.sleep(0.5)
+        self.cf.param.set_value(&#39;kalman.resetEstimation&#39;, &#39;0&#39;)
+        time.sleep(1.0)
+        print(&#39;Waiting for estimator to find position...&#39;)
+
+        log_config = LogConfig(name=&#39;Kalman Variance&#39;, period_in_ms=500)
+        log_config.add_variable(&#39;kalman.varPX&#39;, &#39;float&#39;)
+        log_config.add_variable(&#39;kalman.varPY&#39;, &#39;float&#39;)
+        log_config.add_variable(&#39;kalman.varPZ&#39;, &#39;float&#39;)
+
+        var_y_history = [1000] * 10
+        var_x_history = [1000] * 10
+        var_z_history = [1000] * 10
+
+        threshold = 0.001
+
+        with SyncLogger(self.scf, log_config) as logger:
+            for log_entry in logger:
+                data = log_entry[1]
+
+                var_x_history.append(data[&#39;kalman.varPX&#39;])
+                var_x_history.pop(0)
+                var_y_history.append(data[&#39;kalman.varPY&#39;])
+                var_y_history.pop(0)
+                var_z_history.append(data[&#39;kalman.varPZ&#39;])
+                var_z_history.pop(0)
+
+                min_x = min(var_x_history)
+                max_x = max(var_x_history)
+                min_y = min(var_y_history)
+                max_y = max(var_y_history)
+                min_z = min(var_z_history)
+                max_z = max(var_z_history)
+
+                if (max_x - min_x) &lt; threshold and (
+                        max_y - min_y) &lt; threshold and (
+                        max_z - min_z) &lt; threshold:
+                    break
+
+    def sound_effect(self, value):
+        &#34;&#34;&#34;Play a sound effect on the Crazyflie.&#34;&#34;&#34;
+        if self.connected:
+            self.cf.param.set_value(&#34;sound.effect&#34;, value)
+
+    def keep_active(self):
+        &#34;&#34;&#34;Keep the connection active.&#34;&#34;&#34;
+        pass
+
+    def get_pose(self):
+        &#34;&#34;&#34;Get current pose - implement if needed.&#34;&#34;&#34;
+        pass
+
+    # ───── SCREEN CENTER ACCESSORS (Optional) ─────
+    @staticmethod
+    def get_CENTER_SCREEN_X():
+        return CENTER_SCREEN_X
+
+    @staticmethod
+    def get_CENTER_SCREEN_Y():
+        return CENTER_SCREEN_Y</code></pre>
+</details>
+<div class="desc"><p>Concrete implementation of RobotWrapper for Crazyflie drones using cflib.
+Includes movement commands, motion sequences, streaming, and trajectory-based actions.</p>
+<p>Initialize base robot state.</p>
+<p>:param move_enable: If True, the drone executes real movement commands.
+If False, it may simulate motion.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></li>
+<li>abc.ABC</li>
+</ul>
+<h3>Methods</h3>
+<dl>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.connect"><code class="name flex">
+<span>def <span class="ident">connect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def connect(self):
+    &#34;&#34;&#34;Connect to the Crazyflie&#34;&#34;&#34;
+    cflib.crtp.init_drivers()
+    self.scf = SyncCrazyflie(self.link_uri, cf=self.cf)
+    
+    try:
+        self.scf.open_link()
+        
+        # Wait for stable connection
+        time.sleep(2.0)
+        
+        # Enable high level commander
+        self.scf.cf.param.set_value(&#34;commander.enHighLevel&#34;, &#34;1&#34;)
+        time.sleep(0.5)
+        
+        # Assign commander AFTER connection
+        self.commander = self.scf.cf.high_level_commander
+        
+        # Reset and wait for Kalman estimator stabilization
+        self.reset_kalman_estimator()
+        
+        self.connected = True
+        print(&#34;Connected to Crazyflie - Ready for flight&#34;)
+        
+    except Exception as e:
+        print(f&#34;Connection failed: {e}&#34;)
+        if hasattr(self, &#39;scf&#39;):
+            self.scf.close_link()
+        raise</code></pre>
+</details>
+<div class="desc"><p>Connect to the Crazyflie</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.disconnect"><code class="name flex">
+<span>def <span class="ident">disconnect</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def disconnect(self):
+    &#34;&#34;&#34;Stops streaming (if active) and disconnects from the drone.&#34;&#34;&#34;
+    self.stop_stream()
+    if hasattr(self, &#39;scf&#39;) and self.connected:
+        self.scf.close_link()
+    self.connected = False
+    print(&#34;Disconnected from Crazyflie&#34;)</code></pre>
+</details>
+<div class="desc"><p>Stops streaming (if active) and disconnects from the drone.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_frame_reader"><code class="name flex">
+<span>def <span class="ident">get_frame_reader</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_frame_reader(self):
+    &#34;&#34;&#34;Return a frame reader to retrieve latest enhanced video frame.&#34;&#34;&#34;
+    return _FrameReader(self.frame_buffer_q)</code></pre>
+</details>
+<div class="desc"><p>Return a frame reader to retrieve latest enhanced video frame.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_pose"><code class="name flex">
+<span>def <span class="ident">get_pose</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_pose(self):
+    &#34;&#34;&#34;Get current pose - implement if needed.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Get current pose - implement if needed.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.go_to"><code class="name flex">
+<span>def <span class="ident">go_to</span></span>(<span>self, x, y, z, yaw, duration, relative=True)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def go_to(self, x, y, z, yaw, duration, relative=True):
+    &#34;&#34;&#34;Move to a specific position.&#34;&#34;&#34;
+    if self.move_enable:
+        self.commander.go_to(x, y, z, yaw, duration, relative)
+    else:
+        print(&#34;Command &#39;go_to&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Move to a specific position.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.keep_active"><code class="name flex">
+<span>def <span class="ident">keep_active</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def keep_active(self):
+    &#34;&#34;&#34;Keep the connection active.&#34;&#34;&#34;
+    pass</code></pre>
+</details>
+<div class="desc"><p>Keep the connection active.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.land"><code class="name flex">
+<span>def <span class="ident">land</span></span>(<span>self, height=0.0, duration=4.5)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def land(self, height=0.0, duration=4.5):
+    &#34;&#34;&#34;Initiates drone landing.&#34;&#34;&#34;
+    if self.move_enable:
+        self.commander.land(height, duration)
+        time.sleep(duration)
+        self.is_flying = False
+    else:
+        print(&#34;Command &#39;land&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Initiates drone landing.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_backward"><code class="name flex">
+<span>def <span class="ident">move_backward</span></span>(<span>self, distance: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_backward(self, distance: int) -&gt; bool:
+    &#34;&#34;&#34;Moves the drone backward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        dist_m = cap_distance(distance) / 100.0
+        self.go_to(-dist_m, 0, 0, 0, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;move_backward&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Moves the drone backward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_down"><code class="name flex">
+<span>def <span class="ident">move_down</span></span>(<span>self, distance: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_down(self, distance: int) -&gt; bool:
+    &#34;&#34;&#34;Moves the drone downward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        dist_m = cap_distance(distance) / 100.0
+        self.go_to(0, 0, -dist_m, 0, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;move_down&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Moves the drone downward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_forward"><code class="name flex">
+<span>def <span class="ident">move_forward</span></span>(<span>self, distance: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_forward(self, distance: int) -&gt; bool:
+    &#34;&#34;&#34;Moves the drone forward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        dist_m = cap_distance(distance) / 100.0  # Convert cm to meters
+        self.go_to(dist_m, 0, 0, 0, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;move_forward&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Moves the drone forward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_left"><code class="name flex">
+<span>def <span class="ident">move_left</span></span>(<span>self, distance: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_left(self, distance: int) -&gt; bool:
+    &#34;&#34;&#34;Moves the drone left by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        dist_m = cap_distance(distance) / 100.0
+        self.go_to(0, -dist_m, 0, 0, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;move_left&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Moves the drone left by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_right"><code class="name flex">
+<span>def <span class="ident">move_right</span></span>(<span>self, distance: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_right(self, distance: int) -&gt; bool:
+    &#34;&#34;&#34;Moves the drone right by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        dist_m = cap_distance(distance) / 100.0
+        self.go_to(0, dist_m, 0, 0, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;move_right&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Moves the drone right by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_up"><code class="name flex">
+<span>def <span class="ident">move_up</span></span>(<span>self, distance: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def move_up(self, distance: int) -&gt; bool:
+    &#34;&#34;&#34;Moves the drone upward by a given distance (in cm).&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        dist_m = cap_distance(distance) / 100.0
+        self.go_to(0, 0, dist_m, 0, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;move_up&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Moves the drone upward by a given distance (in cm).</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.no_motion"><code class="name flex">
+<span>def <span class="ident">no_motion</span></span>(<span>self, duration=0.4)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def no_motion(self, duration=0.4):
+    &#34;&#34;&#34;
+    Perform a playful motion (oscillating spin) if in-flight.
+    &#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        self.go_to(0, 0, 0, -math.pi / 5, duration)
+        time.sleep(duration)
+        self.go_to(0, 0, 0, 2 * math.pi / 5, duration * 2)
+        time.sleep(duration * 2)
+        self.go_to(0, 0, 0, -math.pi / 5, duration)
+        time.sleep(duration)
+    else:
+        print(&#34;Not in FLIGHT_MODE, or not flying.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Perform a playful motion (oscillating spin) if in-flight.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.rotate_360"><code class="name flex">
+<span>def <span class="ident">rotate_360</span></span>(<span>self, duration=2.0)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def rotate_360(self, duration=2.0):
+    &#34;&#34;&#34;Perform a 360-degree rotation.&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        self.go_to(0, 0, 0, math.pi, duration / 2)
+        time.sleep(duration)
+        self.go_to(0, 0, 0, -math.pi, duration / 2)
+        time.sleep(duration)
+    else:
+        print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Perform a 360-degree rotation.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.sound_effect"><code class="name flex">
+<span>def <span class="ident">sound_effect</span></span>(<span>self, value)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def sound_effect(self, value):
+    &#34;&#34;&#34;Play a sound effect on the Crazyflie.&#34;&#34;&#34;
+    if self.connected:
+        self.cf.param.set_value(&#34;sound.effect&#34;, value)</code></pre>
+</details>
+<div class="desc"><p>Play a sound effect on the Crazyflie.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_stream"><code class="name flex">
+<span>def <span class="ident">start_stream</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def start_stream(self):
+    &#34;&#34;&#34;Start AI-deck&#39;s video stream and attach background streaming thread.&#34;&#34;&#34;
+    if not self.stream_on:
+        try:
+            if self.ai_deck_client is None:
+                self.ai_deck_client = AIDeckClient()
+            
+            self.ai_deck_client.connect()
+            
+            self.streaming_thread = _CrazyflieStreamingThread(
+                self.ai_deck_client, self.stream1_q, self.stream2_q, self.frame_buffer_q
+            )
+            self.streaming_thread.start_streaming()
+            self.stream_on = True
+            print(&#34;[Wrapper] Crazyflie AI-deck video stream started.&#34;)
+            
+        except Exception as e:
+            print(f&#34;Failed to start AI-deck stream: {e}&#34;)
+            self.stream_on = False</code></pre>
+</details>
+<div class="desc"><p>Start AI-deck's video stream and attach background streaming thread.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.stop_stream"><code class="name flex">
+<span>def <span class="ident">stop_stream</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def stop_stream(self):
+    &#34;&#34;&#34;Stop AI-deck&#39;s video stream and terminate streaming thread.&#34;&#34;&#34;
+    if self.stream_on:
+        if self.streaming_thread:
+            self.streaming_thread.stop_streaming()
+            self.streaming_thread.join(timeout=2.0)
+            self.streaming_thread = None
+        
+        if self.ai_deck_client:
+            self.ai_deck_client.close()
+            
+        self.stream_on = False
+        print(&#34;[Wrapper] Crazyflie AI-deck video stream stopped.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Stop AI-deck's video stream and terminate streaming thread.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.takeoff"><code class="name flex">
+<span>def <span class="ident">takeoff</span></span>(<span>self, height=0.5, duration=3)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def takeoff(self, height=0.5, duration=3):
+    &#34;&#34;&#34;Initiates drone takeoff.&#34;&#34;&#34;
+    if self.move_enable:
+        self.commander.takeoff(height, duration)
+        time.sleep(duration)
+        self.is_flying = True
+    else:
+        print(&#34;Command &#39;takeoff&#39; ignored: movement not enabled&#34;)</code></pre>
+</details>
+<div class="desc"><p>Initiates drone takeoff.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_ccw"><code class="name flex">
+<span>def <span class="ident">turn_ccw</span></span>(<span>self, degree: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def turn_ccw(self, degree: int) -&gt; bool:
+    &#34;&#34;&#34;Rotates the drone counterclockwise by the given number of degrees.&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        angle_rad = math.radians(degree)
+        self.go_to(0, 0, 0, angle_rad, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;turn_ccw&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Rotates the drone counterclockwise by the given number of degrees.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_cw"><code class="name flex">
+<span>def <span class="ident">turn_cw</span></span>(<span>self, degree: int) ‑> bool</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def turn_cw(self, degree: int) -&gt; bool:
+    &#34;&#34;&#34;Rotates the drone clockwise by the given number of degrees.&#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        angle_rad = math.radians(-degree)
+        self.go_to(0, 0, 0, angle_rad, 2.0, relative=True)
+        time.sleep(2.0)
+        return True
+    else:
+        print(&#34;Command &#39;turn_cw&#39; ignored: movement not enabled or not flying&#34;)
+        return False</code></pre>
+</details>
+<div class="desc"><p>Rotates the drone clockwise by the given number of degrees.</p></div>
+</dd>
+<dt id="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.victory_motion"><code class="name flex">
+<span>def <span class="ident">victory_motion</span></span>(<span>self, duration=0.5)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def victory_motion(self, duration=0.5):
+    &#34;&#34;&#34;
+    Perform a celebratory up-down movement.
+    &#34;&#34;&#34;
+    if self.move_enable and self.is_flying:
+        for _ in range(2):
+            self.go_to(0, 0, 0.2, 0, duration)
+            time.sleep(duration)
+            self.go_to(0, 0, -0.2, 0, duration)
+            time.sleep(duration)
+    else:
+        print(&#34;Not in flight or not in FLIGHT_MODE.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Perform a celebratory up-down movement.</p></div>
+</dd>
+</dl>
+<h3>Inherited members</h3>
+<ul class="hlist">
+<li><code><b><a title="src.controller.interfaces.robot_wrapper.RobotWrapper" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper">RobotWrapper</a></b></code>:
+<ul class="hlist">
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory">create_new_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_gesture_trajectory_mapping">get_gesture_trajectory_mapping</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_is_flying">get_is_flying</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_move_enable">get_move_enable</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_running" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_running">get_running</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.get_trajectory">get_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.reset_kalman_estimator">reset_kalman_estimator</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_is_flying">set_is_flying</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_move_enable">set_move_enable</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.set_running" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.set_running">set_running</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory" href="../interfaces/robot_wrapper.html#src.controller.interfaces.robot_wrapper.RobotWrapper.start_trajectory">start_trajectory</a></code></li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="src.controller.robot_implementations" href="index.html">src.controller.robot_implementations</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.adjust_exposure" href="#src.controller.robot_implementations.crazyflie_wrapper.adjust_exposure">adjust_exposure</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.cap_distance" href="#src.controller.robot_implementations.crazyflie_wrapper.cap_distance">cap_distance</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.sharpen_image" href="#src.controller.robot_implementations.crazyflie_wrapper.sharpen_image">sharpen_image</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient" href="#src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient">AIDeckClient</a></code></h4>
+<ul class="">
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.close" href="#src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.close">close</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.connect" href="#src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.connect">connect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.receive_image_packet" href="#src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.receive_image_packet">receive_image_packet</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.rx_bytes" href="#src.controller.robot_implementations.crazyflie_wrapper.AIDeckClient.rx_bytes">rx_bytes</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper">CrazyflieWrapper</a></code></h4>
+<ul class="two-column">
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.connect" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.connect">connect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.disconnect" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.disconnect">disconnect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_frame_reader" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_frame_reader">get_frame_reader</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_pose" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.get_pose">get_pose</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.go_to" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.go_to">go_to</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.keep_active" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.keep_active">keep_active</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.land" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.land">land</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_backward" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_backward">move_backward</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_down" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_down">move_down</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_forward" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_forward">move_forward</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_left" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_left">move_left</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_right" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_right">move_right</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_up" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.move_up">move_up</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.no_motion" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.no_motion">no_motion</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.rotate_360" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.rotate_360">rotate_360</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.sound_effect" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.sound_effect">sound_effect</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_stream" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.start_stream">start_stream</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.stop_stream" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.stop_stream">stop_stream</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.takeoff" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.takeoff">takeoff</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_ccw" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_ccw">turn_ccw</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_cw" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.turn_cw">turn_cw</a></code></li>
+<li><code><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.victory_motion" href="#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper.victory_motion">victory_motion</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

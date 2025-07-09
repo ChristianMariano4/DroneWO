@@ -287,12 +287,12 @@ through a unified API.
     # ─────────────────────── TRAJECTORY CONTROL ───────────────────────
 
     @abstractmethod
-    def define_trajectory(self, trajectory_id: int, traj_data: list): 
+    def create_new_trajectory(self, gesture, duration_s=15): 
         &#34;&#34;&#34;
-        Define a trajectory with given waypoints.
+        Create a trajectory by recording a list of points and map it to a given gesture.
 
-        :param trajectory_id: ID to associate with the trajectory.
-        :param traj_data: List of points or steps.
+        :param gestrue: ID to associate with the trajectory.
+        :param duration_s: List of points or steps.
         &#34;&#34;&#34;
         pass
 
@@ -380,6 +380,7 @@ If False, it may simulate motion.</p></div>
 </ul>
 <h3>Subclasses</h3>
 <ul class="hlist">
+<li><a title="src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper" href="../robot_implementations/crazyflie_wrapper.html#src.controller.robot_implementations.crazyflie_wrapper.CrazyflieWrapper">CrazyflieWrapper</a></li>
 <li><a title="src.controller.robot_implementations.tello_wrapper.TelloWrapper" href="../robot_implementations/tello_wrapper.html#src.controller.robot_implementations.tello_wrapper.TelloWrapper">TelloWrapper</a></li>
 </ul>
 <h3>Static methods</h3>
@@ -456,8 +457,8 @@ def connect(self):
 </details>
 <div class="desc"><p>Establish a connection to the drone.</p></div>
 </dd>
-<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory"><code class="name flex">
-<span>def <span class="ident">define_trajectory</span></span>(<span>self, trajectory_id: int, traj_data: list)</span>
+<dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory"><code class="name flex">
+<span>def <span class="ident">create_new_trajectory</span></span>(<span>self, gesture, duration_s=15)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -465,18 +466,18 @@ def connect(self):
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">@abstractmethod
-def define_trajectory(self, trajectory_id: int, traj_data: list): 
+def create_new_trajectory(self, gesture, duration_s=15): 
     &#34;&#34;&#34;
-    Define a trajectory with given waypoints.
+    Create a trajectory by recording a list of points and map it to a given gesture.
 
-    :param trajectory_id: ID to associate with the trajectory.
-    :param traj_data: List of points or steps.
+    :param gestrue: ID to associate with the trajectory.
+    :param duration_s: List of points or steps.
     &#34;&#34;&#34;
     pass</code></pre>
 </details>
-<div class="desc"><p>Define a trajectory with given waypoints.</p>
-<p>:param trajectory_id: ID to associate with the trajectory.
-:param traj_data: List of points or steps.</p></div>
+<div class="desc"><p>Create a trajectory by recording a list of points and map it to a given gesture.</p>
+<p>:param gestrue: ID to associate with the trajectory.
+:param duration_s: List of points or steps.</p></div>
 </dd>
 <dt id="src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect"><code class="name flex">
 <span>def <span class="ident">disconnect</span></span>(<span>self)</span>
@@ -985,7 +986,7 @@ def victory_motion(self, duration: float):
 <ul class="">
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.add_trajectory">add_trajectory</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.connect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.connect">connect</a></code></li>
-<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.define_trajectory">define_trajectory</a></code></li>
+<li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.create_new_trajectory">create_new_trajectory</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.disconnect">disconnect</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_X">get_CENTER_SCREEN_X</a></code></li>
 <li><code><a title="src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y" href="#src.controller.interfaces.robot_wrapper.RobotWrapper.get_CENTER_SCREEN_Y">get_CENTER_SCREEN_Y</a></code></li>
