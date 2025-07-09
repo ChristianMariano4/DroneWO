@@ -212,17 +212,17 @@ class RobotWrapper(ABC):
     # ─────────────────────── TRAJECTORY CONTROL ───────────────────────
 
     @abstractmethod
-    def define_trajectory(self, trajectory_id: int, traj_data: list): 
+    def create_new_trajectory(self, gesture, duration_s=15): 
         """
-        Define a trajectory with given waypoints.
+        Create a trajectory by recording a list of points and map it to a given gesture.
 
-        :param trajectory_id: ID to associate with the trajectory.
-        :param traj_data: List of points or steps.
+        :param gestrue: ID to associate with the trajectory.
+        :param duration_s: List of points or steps.
         """
         pass
 
     @abstractmethod
-    def start_trajectory(self, trajectory_id: int, relative=True):
+    def start_trajectory(self, trajectory_id: int):
         """
         Execute a trajectory.
 

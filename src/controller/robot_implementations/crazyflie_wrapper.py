@@ -1,0 +1,696 @@
+"""
+───────────────────────────────────────────────────────────────
+Crazyflie Drone Wrapper and Video Streaming Handler
+
+This module provides an implementation of RobotWrapper for the 
+Crazyflie drone using `cflib`, along with a threaded video 
+streaming mechanism that publishes the latest camera frame into 
+shared multiprocessing queues.
+
+Key features:
+- Safe abstraction for Crazyflie flight control
+- Live video streaming via multiprocessing queues from AI-deck
+- Flight motions: takeoff, land, motion, victory, no_motion
+- Trajectory execution and recording capabilities
+───────────────────────────────────────────────────────────────
+"""
+
+import math
+import sys
+import time
+import cv2
+import logging
+import numpy as np
+from typing import Tuple
+import socket
+import struct
+import threading
+import multiprocessing
+import queue
+
+import src.controller.utils as utils
+from src.controller.interfaces.robot_wrapper import RobotWrapper
+
+import cflib.crtp
+from cflib.crazyflie import Crazyflie
+from cflib.crazyflie.log import LogConfig
+from cflib.crazyflie.mem import MemoryElement
+from cflib.crazyflie.mem import Poly4D
+from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
+from cflib.crazyflie.syncLogger import SyncLogger
+from cflib.crazyflie.commander import Commander
+
+from cflib.utils import uri_helper
+
+# object detection screen dimension. note: (0,0) is the top-left screen corner
+CENTER_SCREEN_X = 162.5
+CENTER_SCREEN_Y = 122.5
+
+MOVEMENT_MIN = 20
+MOVEMENT_MAX = 300
+
+SCENE_CHANGE_DISTANCE = 120
+SCENE_CHANGE_ANGLE = 90
+
+def adjust_exposure(img, alpha=1.0, beta=0):
+    """
+    Adjust the exposure of an image.
+    
+    :param img: Input image
+    :param alpha: Contrast control (1.0-3.0). Higher values increase exposure.
+    :param beta: Brightness control (0-100). Higher values add brightness.
+    :return: Exposure adjusted image
+    """
+    # Apply exposure adjustment using the formula: new_img = img * alpha + beta
+    new_img = cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
+    return new_img
+
+def sharpen_image(img):
+    """
+    Apply a sharpening filter to an image.
+    
+    :param img: Input image
+    :return: Sharpened image
+    """
+    # Define a sharpening kernel
+    kernel = np.array([[0, -1, 0],
+                       [-1, 5, -1],
+                       [0, -1, 0]])
+    
+    # Apply the sharpening filter
+    sharpened = cv2.filter2D(img, -1, kernel)
+    return sharpened
+
+# ─────────────────────── AI-DECK CLIENT ───────────────────────
+
+class AIDeckClient:
+    def __init__(self, ip="192.168.4.1", port=5000):
+        self.ip = ip
+        self.port = port
+        self.socket = None
+        self.connected = False
+
+    def connect(self):
+        """Open a TCP connection to the AI-deck, which streams image data continuously."""
+        try:
+            print(f"Connecting to AI-deck at {self.ip}:{self.port}...")
+            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self.socket.connect((self.ip, self.port))
+            self.connected = True
+            print("AI-deck connection established.")
+        except Exception as e:
+            print(f"Failed to connect to AI-deck: {e}")
+            self.connected = False
+            raise
+
+    def rx_bytes(self, size):
+        """Ensure exactly size bytes are received from the socket"""
+        data = bytearray()
+        while len(data) < size:
+            chunk = self.socket.recv(size - len(data))
+            if not chunk:
+                raise ConnectionError("Socket connection broken")
+            data.extend(chunk)
+        return data
+    
+    def receive_image_packet(self):
+        """Receive and parse an image packet from the AI-deck"""
+        if not self.connected:
+            return None, None, None
+            
+        try:
+            # Get image packet header
+            header = self.rx_bytes(4)
+            length, routing, function = struct.unpack('<HBB', header)
+
+            img_header = self.rx_bytes(length - 2)
+            magic, width, height, depth, img_format, size = struct.unpack('<BHHBBI', img_header)
+
+            if magic != 0xBC:
+                return None, None, None
+
+            # Start receiving the image, packet by packet
+            img_stream = bytearray()
+            while len(img_stream) < size:
+                packet_header = self.rx_bytes(4)
+                chunk_length, dst, src = struct.unpack('<HBB', packet_header)
+                chunk = self.rx_bytes(chunk_length - 2)
+                img_stream.extend(chunk)
+            
+            return img_stream, img_format, (width, height)
+            
+        except Exception as e:
+            print(f"Error receiving image packet: {e}")
+            return None, None, None
+    
+    def close(self):
+        """Close the socket connection"""
+        if self.socket:
+            self.socket.close()
+            self.connected = False
+            print("AI-deck connection closed.")
+
+# ─────────────────────── STREAMING THREAD ───────────────────────
+
+class _CrazyflieStreamingThread(threading.Thread):
+    """
+    Background thread to continuously fetch frames from the Crazyflie AI-deck
+    video feed and push them into two real-time queues and a shared buffer queue.
+    """
+    def __init__(self, ai_deck_client: AIDeckClient, stream1_q: multiprocessing.Queue, 
+                 stream2_q: multiprocessing.Queue, frame_buffer_q: queue.Queue):
+        super().__init__(daemon=True)
+        self.ai_deck_client = ai_deck_client
+        self.stream1_q = stream1_q
+        self.stream2_q = stream2_q
+        self.frame_buffer_q = frame_buffer_q
+        self.fps_avg_frame_count = 10
+        self.running = False
+
+    def start_streaming(self):
+        """Start the streaming thread."""
+        self.running = True
+        self.start()
+
+    def stop_streaming(self):
+        """Stop the streaming thread."""
+        self.running = False
+
+    def run(self):
+        """Main loop for streaming frames."""
+        frame_count = 0
+        start = time.time()
+        print("Crazyflie AI-deck streaming thread started.")
+
+        try:
+            while self.running:
+                img_stream, img_format, dimensions = self.ai_deck_client.receive_image_packet()
+                if img_stream is None:
+                    continue
+
+                # Convert image data to OpenCV format
+                if img_format == 0:  # Bayer format (raw sensor data)
+                    bayer_img = np.frombuffer(img_stream, dtype=np.uint8).reshape((244, 324))
+                    frame = cv2.cvtColor(bayer_img, cv2.COLOR_BayerBG2BGR)
+                else:  # JPEG format
+                    nparr = np.frombuffer(img_stream, np.uint8)
+                    frame = cv2.imdecode(nparr, cv2.IMREAD_UNCHANGED)
+
+                if frame is None:
+                    continue
+
+                # Clear and push latest frame to stream1_q and stream2_q
+                for q in (self.stream1_q, self.stream2_q):
+                    try:
+                        while True:
+                            q.get_nowait()
+                    except queue.Empty:
+                        pass
+                    try:
+                        q.put_nowait(frame)
+                    except queue.Full:
+                        pass
+
+                # Update frame_buffer_q with most recent frame
+                try:
+                    while True:
+                        self.frame_buffer_q.get_nowait()
+                except queue.Empty:
+                    pass
+
+                try:
+                    self.frame_buffer_q.put_nowait(frame)
+                except queue.Full:
+                    pass
+
+                # Display frame in OpenCV window
+                cv2.imshow('Crazyflie AI-deck Stream', frame)
+                if cv2.waitKey(1) & 0xFF == ord('q'):
+                    print("OpenCV window closed by user")
+                    self.running = False
+
+                # Print streaming FPS every N frames
+                frame_count += 1
+                if frame_count % self.fps_avg_frame_count == 0:
+                    elapsed = time.time() - start
+                    fps = self.fps_avg_frame_count / elapsed
+                    # print(f"[StreamThread] AI-deck Streaming FPS: {fps:.1f}")
+                    start = time.time()
+                    
+        except Exception as e:
+            print(f"Crazyflie AI-deck stream error: {repr(e)}")
+            import traceback
+            traceback.print_exc()
+        finally:
+            cv2.destroyAllWindows()
+            print("Crazyflie AI-deck streaming thread stopped.")
+
+# ─────────────────────── FRAME READER ───────────────────────
+
+class _FrameReader:
+    """Helper class to retrieve and enhance the latest Crazyflie frame from a buffer queue."""
+    def __init__(self, frame_buffer_q: queue.Queue):
+        self.buffer_q = frame_buffer_q
+
+    @property
+    def frame(self):
+        try:
+            frame = self.buffer_q.get_nowait()
+            frame = adjust_exposure(frame, alpha=1.3, beta=-30)
+            return sharpen_image(frame)
+        except queue.Empty:
+            return None
+
+def cap_distance(distance):
+    if distance < MOVEMENT_MIN:
+        return MOVEMENT_MIN
+    elif distance > MOVEMENT_MAX:
+        return MOVEMENT_MAX
+    return distance
+
+# ─────────────────────── CRAZYFLIE WRAPPER ───────────────────────
+
+class CrazyflieWrapper(RobotWrapper):
+    """
+    Concrete implementation of RobotWrapper for Crazyflie drones using cflib.
+    Includes movement commands, motion sequences, streaming, and trajectory-based actions.
+    """
+    def __init__(self, stream1_q: multiprocessing.Queue, stream2_q: multiprocessing.Queue, move_enable: bool = False):
+        super().__init__(move_enable=move_enable)
+        self.stream1_q = stream1_q
+        self.stream2_q = stream2_q
+        self.frame_buffer_q = queue.Queue()
+        
+        self.cf = Crazyflie(rw_cache='./cache')
+        self.streaming_thread = None
+        self.stream_on = False
+        self.connected = False
+        self.link_uri = 'radio://0/80/2M/E7E7E7E7E7'
+        self.z_target = 0.5  # Default target height in meters
+        
+        # Video streaming components
+        self.ai_deck_client = None
+
+    # ───── BASIC DRONE CONTROL ─────
+
+    def connect(self):
+        """Connect to the Crazyflie"""
+        cflib.crtp.init_drivers()
+        self.scf = SyncCrazyflie(self.link_uri, cf=self.cf)
+        
+        try:
+            self.scf.open_link()
+            
+            # Wait for stable connection
+            time.sleep(2.0)
+            
+            # Enable high level commander
+            self.scf.cf.param.set_value("commander.enHighLevel", "1")
+            time.sleep(0.5)
+            
+            # Assign commander AFTER connection
+            self.commander = self.scf.cf.high_level_commander
+            
+            # Reset and wait for Kalman estimator stabilization
+            self.reset_kalman_estimator()
+            
+            self.connected = True
+            print("Connected to Crazyflie - Ready for flight")
+            
+        except Exception as e:
+            print(f"Connection failed: {e}")
+            if hasattr(self, 'scf'):
+                self.scf.close_link()
+            raise
+
+    def disconnect(self):
+        """Stops streaming (if active) and disconnects from the drone."""
+        self.stop_stream()
+        if hasattr(self, 'scf') and self.connected:
+            self.scf.close_link()
+        self.connected = False
+        print("Disconnected from Crazyflie")
+
+    def takeoff(self, height=0.5, duration=3):
+        """Initiates drone takeoff."""
+        if self.move_enable:
+            self.commander.takeoff(height, duration)
+            time.sleep(duration)
+            self.is_flying = True
+        else:
+            print("Command 'takeoff' ignored: movement not enabled")
+
+    def land(self, height=0.0, duration=4.5):
+        """Initiates drone landing."""
+        if self.move_enable:
+            self.commander.land(height, duration)
+            time.sleep(duration)
+            self.is_flying = False
+        else:
+            print("Command 'land' ignored: movement not enabled")
+
+    def go_to(self, x, y, z, yaw, duration, relative=True):
+        """Move to a specific position."""
+        if self.move_enable:
+            self.commander.go_to(x, y, z, yaw, duration, relative)
+        else:
+            print("Command 'go_to' ignored: movement not enabled")
+
+    # ───── MOVEMENT COMMANDS ─────
+
+    def move_forward(self, distance: int) -> bool:
+        """Moves the drone forward by a given distance (in cm)."""
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0  # Convert cm to meters
+            self.go_to(dist_m, 0, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'move_forward' ignored: movement not enabled or not flying")
+            return False
+    
+    def move_backward(self, distance: int) -> bool:
+        """Moves the drone backward by a given distance (in cm)."""
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(-dist_m, 0, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'move_backward' ignored: movement not enabled or not flying")
+            return False
+    
+    def move_left(self, distance: int) -> bool:
+        """Moves the drone left by a given distance (in cm)."""
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, -dist_m, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'move_left' ignored: movement not enabled or not flying")
+            return False
+
+    def move_right(self, distance: int) -> bool:
+        """Moves the drone right by a given distance (in cm)."""
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, dist_m, 0, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'move_right' ignored: movement not enabled or not flying")
+            return False
+    
+    def move_up(self, distance: int) -> bool:
+        """Moves the drone upward by a given distance (in cm)."""
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, 0, dist_m, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'move_up' ignored: movement not enabled or not flying")
+            return False
+    
+    def move_down(self, distance: int) -> bool:
+        """Moves the drone downward by a given distance (in cm)."""
+        if self.move_enable and self.is_flying:
+            dist_m = cap_distance(distance) / 100.0
+            self.go_to(0, 0, -dist_m, 0, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'move_down' ignored: movement not enabled or not flying")
+            return False
+
+    def turn_ccw(self, degree: int) -> bool:
+        """Rotates the drone counterclockwise by the given number of degrees."""
+        if self.move_enable and self.is_flying:
+            angle_rad = math.radians(degree)
+            self.go_to(0, 0, 0, angle_rad, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'turn_ccw' ignored: movement not enabled or not flying")
+            return False
+
+    def turn_cw(self, degree: int) -> bool:
+        """Rotates the drone clockwise by the given number of degrees."""
+        if self.move_enable and self.is_flying:
+            angle_rad = math.radians(-degree)
+            self.go_to(0, 0, 0, angle_rad, 2.0, relative=True)
+            time.sleep(2.0)
+            return True
+        else:
+            print("Command 'turn_cw' ignored: movement not enabled or not flying")
+            return False
+
+    # ───── SPECIAL MOTION ─────
+
+    def no_motion(self, duration=0.4):
+        """
+        Perform a playful motion (oscillating spin) if in-flight.
+        """
+        if self.move_enable and self.is_flying:
+            self.go_to(0, 0, 0, -math.pi / 5, duration)
+            time.sleep(duration)
+            self.go_to(0, 0, 0, 2 * math.pi / 5, duration * 2)
+            time.sleep(duration * 2)
+            self.go_to(0, 0, 0, -math.pi / 5, duration)
+            time.sleep(duration)
+        else:
+            print("Not in FLIGHT_MODE, or not flying.")
+
+    def victory_motion(self, duration=0.5):
+        """
+        Perform a celebratory up-down movement.
+        """
+        if self.move_enable and self.is_flying:
+            for _ in range(2):
+                self.go_to(0, 0, 0.2, 0, duration)
+                time.sleep(duration)
+                self.go_to(0, 0, -0.2, 0, duration)
+                time.sleep(duration)
+        else:
+            print("Not in flight or not in FLIGHT_MODE.")
+
+    def rotate_360(self, duration=2.0):
+        """Perform a 360-degree rotation."""
+        if self.move_enable and self.is_flying:
+            self.go_to(0, 0, 0, math.pi, duration / 2)
+            time.sleep(duration)
+            self.go_to(0, 0, 0, -math.pi, duration / 2)
+            time.sleep(duration)
+        else:
+            print("Not in flight or not in FLIGHT_MODE.")
+
+    # ───── STREAMING CONTROL ─────
+
+    def start_stream(self):
+        """Start AI-deck's video stream and attach background streaming thread."""
+        if not self.stream_on:
+            try:
+                if self.ai_deck_client is None:
+                    self.ai_deck_client = AIDeckClient()
+                
+                self.ai_deck_client.connect()
+                
+                self.streaming_thread = _CrazyflieStreamingThread(
+                    self.ai_deck_client, self.stream1_q, self.stream2_q, self.frame_buffer_q
+                )
+                self.streaming_thread.start_streaming()
+                self.stream_on = True
+                print("[Wrapper] Crazyflie AI-deck video stream started.")
+                
+            except Exception as e:
+                print(f"Failed to start AI-deck stream: {e}")
+                self.stream_on = False
+
+    def stop_stream(self):
+        """Stop AI-deck's video stream and terminate streaming thread."""
+        if self.stream_on:
+            if self.streaming_thread:
+                self.streaming_thread.stop_streaming()
+                self.streaming_thread.join(timeout=2.0)
+                self.streaming_thread = None
+            
+            if self.ai_deck_client:
+                self.ai_deck_client.close()
+                
+            self.stream_on = False
+            print("[Wrapper] Crazyflie AI-deck video stream stopped.")
+
+    def get_frame_reader(self):
+        """Return a frame reader to retrieve latest enhanced video frame."""
+        return _FrameReader(self.frame_buffer_q)
+
+    # ───── TRAJECTORY MANAGEMENT ─────
+
+    def get_move_enable(self):
+        return self.move_enable
+    
+    def get_is_flying(self):
+        return self.is_flying
+    
+    def set_is_flying(self, value):
+        self.is_flying = value
+    
+    def create_new_trajectory(self, gesture, duration_s=15) -> Tuple[bool, bool]:
+        utils.print_t(f"New trajectory creation ... associated with gesture {gesture}")
+        if self.get_move_enable() and self.get_is_flying():
+            self.land(height=0.0, duration=4.5)
+            self.set_is_flying(False)
+        time.sleep(6.0)
+        self._record_trajectory(duration_s)
+        utils.run_command('python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5')
+        print('New trajectory recorded')
+        print('uploading trajectory...')
+        header, dataTraj = utils.import_csv('traj.csv')
+        self.gesture_trajectory_mapping.update({gesture: dataTraj})
+        print(f'DICTIONARY: {self.gesture_trajectory_mapping}')
+        self.sound_effect(7)
+        return True, False
+
+    def _record_trajectory(self, duration_s):
+        from cflib.crazyflie.log import LogConfig
+
+        lg_stab = LogConfig(name='Stabilizer', period_in_ms=500)
+        for v in ['x', 'y', 'z', 'yaw']:
+            lg_stab.add_variable(f'stateEstimate.{v}', 'float')
+
+        timed_waypoints = {'t': [], 'x': [], 'y': [], 'z': [], 'yaw': []}
+
+        self.sound_effect(3)
+        for count in ['3', '2', '1']:
+            print(count)
+            time.sleep(1)
+        print('Start recording...')
+        self.sound_effect(6)
+
+        with SyncLogger(self.scf, lg_stab) as logger:
+            start_time = time.time()
+            end_time = start_time + duration_s
+
+            for log_entry in logger:
+                ts, data, _ = log_entry
+                t = time.time() - start_time
+                for key in timed_waypoints:
+                    if key != 't':
+                        timed_waypoints[key].append(data[f'stateEstimate.{key}'])
+                timed_waypoints['t'].append(t)
+                if time.time() > end_time:
+                    utils.save_to_csv(timed_waypoints, 'my_timed_waypoints_yaw.csv')
+                    print("CSV saved.")
+                    break
+
+    def _upload_trajectory(self, trajectory_id, trajectory):
+        trajectory_mem = self.cf.mem.get_mems(MemoryElement.TYPE_TRAJ)[0]
+        trajectory_mem.trajectory = []
+        total_duration = 0
+        for row in trajectory:
+            duration = float(row[0])
+            x = Poly4D.Poly(list(map(float, row[1:9])))
+            y = Poly4D.Poly(list(map(float, row[9:17])))
+            z = Poly4D.Poly(list(map(float, row[17:25])))
+            yaw_deg = list(map(float, row[25:33]))
+            yaw_rad = [math.radians(c) for c in yaw_deg]
+            yaw = Poly4D.Poly(yaw_rad)
+            trajectory_mem.trajectory.append(Poly4D(duration, x, y, z, yaw))
+            total_duration += duration
+        if not trajectory_mem.write_data_sync():
+            print('Upload failed.')
+            sys.exit(1)
+        self._define_trajectory(trajectory_id, trajectory_mem.trajectory)
+        return total_duration
+
+    def _define_trajectory(self, trajectory_id, traj_data):
+        self.cf.high_level_commander.define_trajectory(trajectory_id, 0, len(traj_data))
+
+    def _start_trajectory(self, trajectory_id: int, time_scale=1.0, relative=True):
+        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
+
+    def _run_sequence(self, trajectory_id, duration):
+        if not self.is_flying:
+            utils.print_t("_run_sequence function before taking off")
+            self.takeoff(height=0.4, duration=2.0)
+            utils.print_t("_run_sequence function after taking off")
+            time.sleep(2.0)
+            self.is_flying = True
+        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
+        # Wait for trajectory to complete
+        time.sleep(duration + 1.0)  # Add buffer time
+
+    def start_trajectory(self, gesture) -> Tuple[bool, bool]:
+        print('[BASIC_COMMANDS] Start trajectory command received')
+        traj = self.gesture_trajectory_mapping.get(gesture)
+        print(traj)
+        trajectory_id = 1  # for now we overwrite the trajectory every time
+        duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
+        print('Done! duration: ', duration)
+        self._run_sequence(trajectory_id=1, duration=duration)
+        return True, False
+
+    def reset_kalman_estimator(self):
+        self.cf.param.set_value('kalman.resetEstimation', '1')
+        time.sleep(0.5)
+        self.cf.param.set_value('kalman.resetEstimation', '0')
+        time.sleep(1.0)
+        print('Waiting for estimator to find position...')
+
+        log_config = LogConfig(name='Kalman Variance', period_in_ms=500)
+        log_config.add_variable('kalman.varPX', 'float')
+        log_config.add_variable('kalman.varPY', 'float')
+        log_config.add_variable('kalman.varPZ', 'float')
+
+        var_y_history = [1000] * 10
+        var_x_history = [1000] * 10
+        var_z_history = [1000] * 10
+
+        threshold = 0.001
+
+        with SyncLogger(self.scf, log_config) as logger:
+            for log_entry in logger:
+                data = log_entry[1]
+
+                var_x_history.append(data['kalman.varPX'])
+                var_x_history.pop(0)
+                var_y_history.append(data['kalman.varPY'])
+                var_y_history.pop(0)
+                var_z_history.append(data['kalman.varPZ'])
+                var_z_history.pop(0)
+
+                min_x = min(var_x_history)
+                max_x = max(var_x_history)
+                min_y = min(var_y_history)
+                max_y = max(var_y_history)
+                min_z = min(var_z_history)
+                max_z = max(var_z_history)
+
+                if (max_x - min_x) < threshold and (
+                        max_y - min_y) < threshold and (
+                        max_z - min_z) < threshold:
+                    break
+
+    def sound_effect(self, value):
+        """Play a sound effect on the Crazyflie."""
+        if self.connected:
+            self.cf.param.set_value("sound.effect", value)
+
+    def keep_active(self):
+        """Keep the connection active."""
+        pass
+
+    def get_pose(self):
+        """Get current pose - implement if needed."""
+        pass
+
+    # ───── SCREEN CENTER ACCESSORS (Optional) ─────
+    @staticmethod
+    def get_CENTER_SCREEN_X():
+        return CENTER_SCREEN_X
+
+    @staticmethod
+    def get_CENTER_SCREEN_Y():
+        return CENTER_SCREEN_Y
