@@ -13,13 +13,21 @@ Modules used:\n
 - `object_recognizer_function`: Detects objects via real-time video\n
 - `command_robot`: Main event loop for interpreting gestures and controlling the drone\n
 """
+import sys
+import os
 
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
 
 import multiprocessing
 from src.controller.robot_implementations.tello_wrapper import TelloWrapper
+from src.controller.robot_implementations.crazyflie_wrapper import CrazyflieWrapper
 import src.controller.utils.robot_commander as robot_commander
 import src.controller.utils.gestures as gestures
 import src.controller.utils.objects as objects
+
+# ─────────────────────── CONFIGURATION ───────────────────────
+# Set to True to use keyboard simulation instead of camera-based gesture recognition
+KEYBOARD_SIMULATION_MODE = False  # Change this to False for camera mode
 
 if __name__ == '__main__':
         multiprocessing.set_start_method('spawn')
@@ -31,14 +39,23 @@ if __name__ == '__main__':
         result_object_queue = multiprocessing.Queue()       # Output queue for detected objects
         obj_detection_event = multiprocessing.Event()       # Signals when object detection should be triggered
 
-        # ─────────── Start Gesture Recognition Worker ───────────
-        gesture_process = multiprocessing.Process(
-                target=gestures.gesture_recognizer_function, 
+    # ─────────── Start Gesture Recognition Worker ───────────
+        if KEYBOARD_SIMULATION_MODE:
+            # Use keyboard simulation mode
+            gesture_process = multiprocessing.Process(
+                target=gestures.gesture_recognizer_function,
+                args=(stream1_queue, result_gesture_queue, None, True),  # simulation_mode=True
+                daemon=True
+            )
+        else:
+            # Use camera-based recognition
+            gesture_process = multiprocessing.Process(
+                target=gestures.gesture_recognizer_function,
                 args=(stream1_queue, result_gesture_queue),
                 daemon=True
-        )
+            )
+        
         gesture_process.start()
-
         # ─────────── Start Object Detection Worker ───────────
         object_process = multiprocessing.Process(
                 target=objects.object_recognizer_function, 
@@ -48,7 +65,9 @@ if __name__ == '__main__':
         object_process.start()
 
         # ─────────── Initialize Drone ───────────
-        drone = TelloWrapper(stream1_queue, stream2_queue, move_enable=True)
+        # drone = TelloWrapper(stream1_queue, stream2_queue, move_enable=True)
+        drone = CrazyflieWrapper(stream1_queue, stream2_queue, move_enable=True)
+
 
         # ─────────── Main Drone Command Loop ───────────
         try:

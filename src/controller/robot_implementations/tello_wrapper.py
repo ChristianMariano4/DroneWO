@@ -285,6 +285,11 @@ class TelloWrapper(RobotWrapper):
     def reset_kalman_estimator(self): pass
     def sound_effect(self, value): pass
     def keep_active(self): pass
+    def create_new_trajectory(self, gesture, duration_s=15): 
+        pass
+
+    def start_trajectory(self, gesture, relative=True):
+        pass
 
     # ───── SCREEN CENTER ACCESSORS (Optional) ─────
     @staticmethod

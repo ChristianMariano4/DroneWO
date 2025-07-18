@@ -153,6 +153,141 @@ class AIDeckClient:
 
 # ─────────────────────── STREAMING THREAD ───────────────────────
 
+def detect_phone_screen(frame):
+    """Detect the smartphone screen area in the frame."""
+    # Convert to grayscale
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    
+    # Find edges
+    edges = cv2.Canny(gray, 50, 150)
+    
+    # Find contours
+    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    
+    # Find the largest rectangular contour (likely the phone screen)
+    largest_area = 0
+    best_rect = None
+    
+    for contour in contours:
+        # Approximate the contour to a polygon
+        epsilon = 0.02 * cv2.arcLength(contour, True)
+        approx = cv2.approxPolyDP(contour, epsilon, True)
+        
+        # If it's a rectangle (4 vertices)
+        if len(approx) == 4:
+            area = cv2.contourArea(contour)
+            if area > largest_area:
+                largest_area = area
+                x, y, w, h = cv2.boundingRect(contour)
+                best_rect = (x, y, w, h)
+    
+    return best_rect
+
+def detect_phone_screen(frame):
+    """Detect the smartphone screen area in the frame."""
+    # Convert to grayscale
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    
+    # Find edges
+    edges = cv2.Canny(gray, 50, 150)
+    
+    # Find contours
+    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    
+    # Find the largest rectangular contour (likely the phone screen)
+    largest_area = 0
+    best_rect = None
+    
+    for contour in contours:
+        # Approximate the contour to a polygon
+        epsilon = 0.02 * cv2.arcLength(contour, True)
+        approx = cv2.approxPolyDP(contour, epsilon, True)
+        
+        # If it's a rectangle (4 vertices)
+        if len(approx) == 4:
+            area = cv2.contourArea(contour)
+            if area > largest_area:
+                largest_area = area
+                x, y, w, h = cv2.boundingRect(contour)
+                best_rect = (x, y, w, h)
+    
+    return best_rect
+
+class OBSStreamingThread(threading.Thread):
+    def __init__(self, stream1_q, stream2_q, frame_buffer_q, device_index=2):
+        super().__init__(daemon=True)
+        self.cap = cv2.VideoCapture(device_index)
+        self.stream1_q = stream1_q
+        self.stream2_q = stream2_q
+        self.frame_buffer_q = frame_buffer_q
+        self.running = False
+        self.phone_rect = None  # Store detected phone area
+
+    def run(self):
+        print("OBS streaming thread started.")
+        frame_count = 0
+        
+        while self.running:
+            ret, frame = self.cap.read()
+            if not ret:
+                continue
+
+            # Auto-detect phone screen on first frames
+            if frame_count < 10 and self.phone_rect is None:
+                detected_rect = detect_phone_screen(frame)
+                if detected_rect:
+                    self.phone_rect = detected_rect
+                    print(f"Detected phone screen at: {self.phone_rect}")
+
+            # Crop to phone screen if detected
+            # if self.phone_rect:
+            #     x, y, w, h = self.phone_rect
+            #     frame = frame[y:y+h, x:x+w]
+            
+            # Optional: resize to expected dimensions
+            # frame = cv2.resize(frame, (324, 244))  # Adjust to your needs
+
+            # frame = cv2.resize(frame, (640, 480))           # same aspect/size as training
+            frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)  # MediaPipe & TF expect RGB
+            
+            frame_count += 1
+
+            for q in (self.stream1_q, self.stream2_q):
+                try:
+                    while not q.empty():
+                        q.get_nowait()
+                    q.put_nowait(frame)
+                except queue.Full:
+                    pass
+
+            try:
+                while not self.frame_buffer_q.empty():
+                    self.frame_buffer_q.get_nowait()
+                self.frame_buffer_q.put_nowait(frame)
+            except queue.Full:
+                pass
+
+            cv2.imshow("OBS Feed", frame)
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                self.running = False
+                break
+
+        self.cap.release()
+        cv2.destroyAllWindows()
+        print("OBS streaming thread stopped.")
+
+
+    def start_streaming(self):
+        self.running = True
+        self.start()
+
+    def stop_streaming(self):
+        self.running = False
+        if self.cap.isOpened():
+            self.cap.release()
+
+
 class _CrazyflieStreamingThread(threading.Thread):
     """
     Background thread to continuously fetch frames from the Crazyflie AI-deck
@@ -488,43 +623,65 @@ class CrazyflieWrapper(RobotWrapper):
 
     # ───── STREAMING CONTROL ─────
 
+    # def start_stream(self):
+    #     """Start AI-deck's video stream and attach background streaming thread."""
+    #     # if not self.stream_on:
+    #     #     try:
+    #     #         if self.ai_deck_client is None:
+    #     #             self.ai_deck_client = AIDeckClient()
+                
+    #     #         self.ai_deck_client.connect()
+                
+    #     #         self.streaming_thread = _CrazyflieStreamingThread(
+    #     #             self.ai_deck_client, self.stream1_q, self.stream2_q, self.frame_buffer_q
+    #     #         )
+    #     #         self.streaming_thread.start_streaming()
+    #     #         self.stream_on = True
+    #     #         print("[Wrapper] Crazyflie AI-deck video stream started.")
+                
+    #     #     except Exception as e:
+    #     #         print(f"Failed to start AI-deck stream: {e}")
+    #     #         self.stream_on = False
+    #     pass
+
+    # def stop_stream(self):
+    #     """Stop AI-deck's video stream and terminate streaming thread."""
+    #     # if self.stream_on:
+    #     #     if self.streaming_thread:
+    #     #         self.streaming_thread.stop_streaming()
+    #     #         self.streaming_thread.join(timeout=2.0)
+    #     #         self.streaming_thread = None
+            
+    #     #     if self.ai_deck_client:
+    #     #         self.ai_deck_client.close()
+                
+    #     #     self.stream_on = False
+    #     #     print("[Wrapper] Crazyflie AI-deck video stream stopped.")
+    #     pass
+
     def start_stream(self):
-        """Start AI-deck's video stream and attach background streaming thread."""
         if not self.stream_on:
-            try:
-                if self.ai_deck_client is None:
-                    self.ai_deck_client = AIDeckClient()
-                
-                self.ai_deck_client.connect()
-                
-                self.streaming_thread = _CrazyflieStreamingThread(
-                    self.ai_deck_client, self.stream1_q, self.stream2_q, self.frame_buffer_q
-                )
-                self.streaming_thread.start_streaming()
-                self.stream_on = True
-                print("[Wrapper] Crazyflie AI-deck video stream started.")
-                
-            except Exception as e:
-                print(f"Failed to start AI-deck stream: {e}")
-                self.stream_on = False
+            self.streaming_thread = OBSStreamingThread(
+                self.stream1_q, self.stream2_q, self.frame_buffer_q, device_index=2
+            )
+            self.streaming_thread.start_streaming()
+            self.stream_on = True
+            print("[Wrapper] OBS webcam stream started.")
 
     def stop_stream(self):
-        """Stop AI-deck's video stream and terminate streaming thread."""
         if self.stream_on:
-            if self.streaming_thread:
-                self.streaming_thread.stop_streaming()
-                self.streaming_thread.join(timeout=2.0)
-                self.streaming_thread = None
-            
-            if self.ai_deck_client:
-                self.ai_deck_client.close()
-                
+            self.streaming_thread.stop_streaming()
+            self.streaming_thread.join(timeout=2.0)
             self.stream_on = False
-            print("[Wrapper] Crazyflie AI-deck video stream stopped.")
+            print("[Wrapper] OBS webcam stream stopped.")
 
     def get_frame_reader(self):
-        """Return a frame reader to retrieve latest enhanced video frame."""
         return _FrameReader(self.frame_buffer_q)
+
+    # def get_frame_reader(self):
+    #     """Return a frame reader to retrieve latest enhanced video frame."""
+    #     # return _FrameReader(self.frame_buffer_q)
+    #     pass
 
     # ───── TRAJECTORY MANAGEMENT ─────
 
@@ -548,7 +705,7 @@ class CrazyflieWrapper(RobotWrapper):
         :param duration_s: Duration of the trajectory recording in seconds.
         """
         self._record_trajectory(duration_s)
-        utils.run_command('python3 controller/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5')
+        utils.run_command('python3 src/controller/utils/generate_trajectory.py my_timed_waypoints_yaw.csv traj.csv --pieces 5')
         print('New trajectory recorded')
         print('uploading trajectory...')
         header, dataTraj = utils.import_csv('traj.csv')

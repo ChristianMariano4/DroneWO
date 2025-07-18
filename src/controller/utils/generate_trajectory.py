@@ -15,6 +15,8 @@ REFERENCE: https://github.com/whoenig/uav_trajectories
 ───────────────────────────────────────────────────────────────
 """
 
+import os
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
@@ -22,6 +24,8 @@ import matplotlib.gridspec as gridspec
 import argparse
 # import scipy.interpolate
 import scipy.optimize
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
 
 import src.controller.utils.uav_trajectory as uav_trajectory
 

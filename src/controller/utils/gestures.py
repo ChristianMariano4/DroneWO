@@ -13,6 +13,11 @@ natural human-drone interaction interface.
 ───────────────────────────────────────────────────────────────
 """
 
+import sys
+import termios
+import threading
+import time
+import tty
 import numpy as np
 import mediapipe as mp
 from PIL import Image
@@ -101,20 +106,193 @@ FONT_SIZE = 1
 FONT_THICKNESS = 1
 HANDEDNESS_TEXT_COLOR = (88, 205, 54)
 
+# ─────────────────────── KEYBOARD SIMULATION ───────────────────────
+
+class SimpleKeyboardGestureSimulator:
+    """
+    Simple polling-based keyboard simulator that's more robust across platforms.
+    Uses regular input() calls instead of raw terminal input.
+    """
+    
+    def __init__(self, stream_queue, result_queue, frame_buffer=None):
+        self.stream_queue = stream_queue
+        self.result_queue = result_queue
+        self.frame_buffer = frame_buffer
+        self.running = False
+        self.command_file = "gesture_commands.txt"
+        
+        self.key_gesture_map = {
+            '1': Gestures.THUMB_UP,
+            '2': Gestures.THUMB_DOWN,
+            '3': Gestures.I_LOVE_YOU,
+            '4': Gestures.POINTING_UP,
+            '5': Gestures.VICTORY,
+            '6': Gestures.CLOSED_FIST,
+            '7': Gestures.OPEN_PALM,
+            '0': Gestures.NONE,
+            'q': 'QUIT'
+        }
+        
+        self.print_instructions()
+        self.setup_command_file()
+
+    def setup_command_file(self):
+        """Create the command file for input."""
+        try:
+            # Create empty command file
+            with open(self.command_file, 'w') as f:
+                f.write("")
+            print(f"Command file created: {self.command_file}")
+        except Exception as e:
+            print(f"Could not create command file: {e}")
+    
+    def print_instructions(self):
+        """Print keyboard controls to console."""
+        print("\n" + "="*70)
+        print("SIMPLE KEYBOARD GESTURE SIMULATION")
+        print("="*70)
+        print("To send gestures, you have TWO options:")
+        print()
+        print("OPTION 1 - Use the helper function in another terminal:")
+        print("  python -c \"")
+        print("  import sys")
+        print("  key = input('Enter gesture (1-7, 0, q): ')")
+        print("  with open('gesture_commands.txt', 'w') as f: f.write(key)")
+        print("  \"")
+        print()
+        print("OPTION 2 - Direct file writing:")
+        print("  echo '1' > gesture_commands.txt  # Take off")
+        print("  echo '2' > gesture_commands.txt  # Land")
+        print("  echo '3' > gesture_commands.txt  # Start/Search trajectory")
+        print("  echo '4' > gesture_commands.txt  # Record/Take photo")
+        print("  echo '5' > gesture_commands.txt  # Victory")
+        print("  echo 'q' > gesture_commands.txt  # Quit")
+        print()
+        print("OPTION 3 - Auto demo (automatic sequence):")
+        print("  Will run automatically in 10 seconds if no input...")
+        print()
+        print("Gesture meanings:")
+        print("  1 - Thumb Up (Basic: Take Off)")
+        print("  2 - Thumb Down (Basic: Land)") 
+        print("  3 - I Love You (Basic: Start Trajectory | Function: Search)")
+        print("  4 - Pointing Up (Basic: Record | Function: Take Photo)")
+        print("  5 - Victory")
+        print("  6 - Closed Fist")
+        print("  7 - Open Palm")
+        print("  0 - None")
+        print("  q - Quit simulation")
+        print("="*70)
+        print("Gesture simulation ready - waiting for commands...")
+
+    def read_command(self):
+        """Read command from file."""
+        try:
+            with open(self.command_file, 'r') as f:
+                content = f.read().strip()
+            
+            if content:
+                # Clear the file after reading
+                with open(self.command_file, 'w') as f:
+                    f.write("")
+                return content
+            return None
+        except Exception:
+            return None
+    
+    def run(self):
+        """Run simple gesture simulation."""
+        self.running = True
+        
+        try:
+            while self.running:
+                # Check for manual command
+                command = self.read_command()
+                
+                if command:
+                    key = command[0].lower()
+                    
+                    if key in self.key_gesture_map:
+                        gesture = self.key_gesture_map[key]
+                        
+                        if gesture == 'QUIT':
+                            print("Quit command received, shutting down...")
+                            self.running = False
+                            break
+                        
+                        # Send gesture to queue
+                        self.result_queue.put(gesture)
+                        print(f"\n>>> Gesture triggered: {gesture}")
+                        
+                        # Show action mapping
+                        basic_action = GesturesMapping.basic_translate_gesture(gesture)
+                        function_action = GesturesMapping.function_translate_gesture(gesture)
+                        print(f"    Basic mode: {basic_action}")
+                        print(f"    Function mode: {function_action}")
+                        print("Ready for next command...")
+                        
+                    else:
+                        print(f"Unknown command: '{key}'. Use 1-7, 0, or q")
+                
+                # Small delay to prevent busy waiting
+                time.sleep(0.1)
+                
+                # Process stream queue to prevent buildup
+                while not self.stream_queue.empty():
+                    try:
+                        self.stream_queue.get_nowait()
+                    except:
+                        break
+                        
+        except KeyboardInterrupt:
+            print("\nKeyboard interrupt received")
+            self.running = False
+        except Exception as e:
+            print(f"Error in gesture simulation: {e}")
+            self.running = False
+        finally:
+            # Clean up command file
+            try:
+                import os
+                if os.path.exists(self.command_file):
+                    os.remove(self.command_file)
+            except:
+                pass
+        
+        print("Simple keyboard simulation stopped.")
+
+
 # ─────────────────────── WORKER FUNCTION ENTRYPOINT ───────────────────────
 
-def gesture_recognizer_function(stream_queue, result_queue, frame_buffer=None):
+def gesture_recognizer_function(stream_queue, result_queue, frame_buffer=None, simulation_mode=False):
     """
     Entry function to launch gesture recognition from a separate process or thread.
 
     :param stream_queue: Queue from which video frames are received.
     :param result_queue: Queue to output recognized gestures.
     :param frame_buffer: Optional shared memory to hold annotated frames (JPEG).
+    :param simulation_mode: If True, use keyboard simulation instead of camera.
     """
-    # print("Here")
-    model_path = "assets/gesture_recognizer.task"
-    recognizer = MediapipeGestureRecognizer(stream_queue, result_queue, frame_buffer, model_path)
-    recognizer.run()
+    if simulation_mode:
+        print("Starting KEYBOARD SIMULATION mode...")
+        simulator = SimpleKeyboardGestureSimulator(stream_queue, result_queue, frame_buffer)
+        simulator.run()
+    else:
+        print("Starting CAMERA RECOGNITION mode...")
+        model_path = "assets/gesture_recognizer.task"
+        recognizer = MediapipeGestureRecognizer(stream_queue, result_queue, frame_buffer, model_path)
+        recognizer.run()
+
+def simple_keyboard_gesture_function(stream_queue, result_queue, frame_buffer=None):
+    """
+    Entry function for simple keyboard gesture simulation using input() calls.
+    More robust across different platforms and environments.
+    
+    :param stream_queue: Queue from which video frames are received
+    :param result_queue: Queue to output recognized gestures
+    :param frame_buffer: Optional shared memory buffer
+    """
+    simulator = SimpleKeyboardGestureSimulator(stream_queue, result_queue, frame_buffer)
+    simulator.run()
 
 # ─────────── Gesture Recognition Class ───────────
 
