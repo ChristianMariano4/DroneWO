@@ -109,7 +109,7 @@ def start_mjpeg_server(drone: RobotWrapper, port=5000):
 
 # ─────────────────────── GESTURE COMMAND HANDLERS ───────────────────────
 
-def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result_queue: Queue):
+def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event, gesture_command: Gestures=Gestures.NONE, object_command: str = None):
     """
     Handle gestures in BASIC_COMMANDS mode.
 
@@ -120,7 +120,14 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
     - START_TRAJECTORY
     - VICTORY
     """
-    translated_command = GesturesMapping.basic_translate_gesture(gesture_command)
+
+    # if no gesture is passed as argument, then it means we are in a case of object-action mapping
+    if gesture_command != Gestures.NONE:
+        translated_command = GesturesMapping.basic_translate_gesture(gesture_command)
+    elif gesture_command != None:
+        translated_command = GesturesMapping.basic_translate_object(object_command)
+    else:
+        return
 
     if translated_command == Actions.TAKE_OFF:
         print('[BASIC_COMMANDS] Takeoff command received')
@@ -143,14 +150,14 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
             #read new gesture to associate
             timeout_duration = 5
             start_time = time.time()
-            new_traj_gesture = result_queue.get(timeout=timeout_duration)
+            new_traj_gesture = result_gesture_queue.get(timeout=timeout_duration)
             while (new_traj_gesture == Gestures.POINTING_UP or new_traj_gesture == Gestures.NONE or new_traj_gesture == Gestures.I_LOVE_YOU): #new gesture must be different than the command that takes it as parameter.
                 elapsed_time = time.time() - start_time
                 if elapsed_time > timeout_duration:
                     print("Gesture selection timed out!")
                     new_traj_gesture = None
                     break
-                new_traj_gesture = result_queue.get(timeout=timeout_duration - elapsed_time)
+                new_traj_gesture = result_gesture_queue.get(timeout=timeout_duration - elapsed_time)
 
             #record new trajectory
             if new_traj_gesture:
@@ -180,14 +187,14 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
             #read new gesture to associate
             timeout_duration = 5
             start_time = time.time()
-            selected_traj_gesture = result_queue.get(timeout=timeout_duration)
+            selected_traj_gesture = result_gesture_queue.get(timeout=timeout_duration)
             while (selected_traj_gesture == Gestures.I_LOVE_YOU or selected_traj_gesture == Gestures.NONE): #new gesture must be different than the command that takes it as parameter.
                 elapsed_time = time.time() - start_time
                 if elapsed_time > timeout_duration:
                     print("Trajectory selection timed out!")
                     selected_traj_gesture = None
                     break
-                selected_traj_gesture = result_queue.get(timeout=timeout_duration - elapsed_time)
+                selected_traj_gesture = result_gesture_queue.get(timeout=timeout_duration - elapsed_time)
             print(f'Gesture: {selected_traj_gesture} received. Looking if corresponding trajectory exists')
 
             if selected_traj_gesture in drone.get_gesture_trajectory_mapping():
@@ -207,7 +214,17 @@ def handle_basic_commands(drone: RobotWrapper, gesture_command: Gestures, result
         drone.victory_motion()
         time.sleep(3)
 
-def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event):
+    elif translated_command == Actions.DEFINE_OBJ_ACTION_MAPPING:
+        _define_obj_action_mapping(drone, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event, FlightState.BASIC_COMMANDS)
+
+    elif translated_command == Actions.NOT_DEFINED:
+        print('[BASIC MODE] A command not defined yet')
+        # Implement custom actions specific to BASIC_LEVEL
+        #time.sleep(10.0)
+
+
+
+def handle_function_level_commands(drone: RobotWrapper, result_gesture_queue, result_object_queue, obj_detection_event,  gesture_command: Gestures = None, object_command: str = None):
     """
     Handle gestures in FUNCTION_LEVEL mode.
 
@@ -215,7 +232,13 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
     - SEARCH_TRAJECTORY (run trajectory and interrupt on object detection)
     - TAKE_PHOTO (run predefined gesture trajectory)
     """
-    translated_command = GesturesMapping.function_translate_gesture(gesture_command)
+    # if no gesture is passed as argument, then it means we are in a case of object-action mapping
+    if gesture_command != Gestures.NONE:
+        translated_command = GesturesMapping.function_translate_gesture(gesture_command)
+    elif gesture_command != None:
+        translated_command = GesturesMapping.function_translate_object(object_command)
+    else:
+        return
 
     if translated_command == Actions.SEARCH_TRAJECTORY:
         print('[FUNCTION MODE] Searching trajectory...')
@@ -388,14 +411,113 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
         duration = drone.start_trajectory(params[0])
         time.sleep(duration)
 
+    elif translated_command == Actions.DEFINE_OBJ_ACTION_MAPPING:
+        _define_obj_action_mapping(drone, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event, FlightState.FUNCTION_LEVEL)
+
     elif translated_command == Actions.NOT_DEFINED:
         print('[FUNCTION MODE] A command not defined yet')
         # Implement custom actions specific to FUNCTION_LEVEL
         #time.sleep(10.0)
 
+def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event, flight_state: FlightState):
+    print('[BASIC_COMMANDS] Define object-action mapping command received')
+    print('Waiting for parameters...')
+    params = []
+    print('Waiting for parameter 1 (gesture whose related action is going to be overwritten)...')
+    try:
+        # Parameter1: read new gesture
+        timeout_duration = 5
+        start_time = time.time()
+        user_gesture = result_gesture_queue.get(timeout=timeout_duration)
+        while (user_gesture == Gestures.NONE):
+            elapsed_time = time.time() - start_time
+            if elapsed_time > timeout_duration:
+                print("Gesture selection timed out!")
+                drone.no_motion()
+                return
+            user_gesture = result_gesture_queue.get(timeout=timeout_duration - elapsed_time)
+
+        else:
+            print('No gesture received')
+            drone.no_motion(duration=0.4)
+        
+    except Empty:
+        print("No gesture received in the given timeout period.")
+        drone.no_motion(duration=0.4)
+
+    time.sleep(3.0)
+
+    # Parameter 2. Note: if you are here, then the param1 is valid
+    print('Waiting for parameter 2 (object to use to overwrite)...')
+    param_value = 3
+    drone.sound_effect(param_value)
+    time.sleep(1.0)
+    drone.sound_effect(param_value)
+    time.sleep(1.0)
+    param_value = 6
+    drone.sound_effect(param_value)
+    print(result_object_queue.qsize())
+    obj_detection_event.set()
+    print('Show the object to the camera... You have 2 seconds')
+    time.sleep(2.0) #the object must be show to the camera in 2 seconds.
+    obj_detection_event.clear()
+    print(result_object_queue.qsize())
+    detected_object_list = []
+    if result_object_queue.empty():
+        print('No object detected.')
+        drone.no_motion()
+        return
+    else:
+        while not result_object_queue.empty():
+            detected_object_list.append(result_object_queue.get_nowait())
+
+        print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
+        selected_object = None
+        min_distance = float('inf')
+
+        for detected_object in detected_object_list:
+            # Calculate the center of the bounding box
+            bbox_origin_x = detected_object.bounding_box.origin_x
+            bbox_origin_y = detected_object.bounding_box.origin_y
+            bbox_width = detected_object.bounding_box.width
+            bbox_height = detected_object.bounding_box.height
+            
+            center_bbox_x = bbox_origin_x + bbox_width / 2
+            center_bbox_y = bbox_origin_y + bbox_height / 2
+
+            # calculate distance from the center of the screen
+            distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
+            print(f'Object {detected_object.categories[0].category_name}: Distance from the center: {distance}')
+
+            # Check if this object is the closer to the center respect to the others
+            if distance < min_distance:
+                min_distance = distance
+                selected_object = detected_object
+
+        if selected_object:
+            # overwrite related action
+            if user_gesture in GesturesMapping.function_gesture_to_action:
+                if flight_state == FlightState.BASIC_COMMANDS:
+                    basic_action = GesturesMapping.basic_translate_gesture(user_gesture)
+                    if basic_action == Actions.NOT_DEFINED:
+                        print("The selected gesture does not correspond to any actions in basic mode")
+                        return
+                    GesturesMapping.basic_object_to_action.update(selected_object, basic_action) # new basic object-action mapping
+                elif flight_state == FlightState.FUNCTION_LEVEL:
+                    function_action = GesturesMapping.function_translate_gesture(user_gesture)
+                    if function_action == Actions.NOT_DEFINED:
+                        print("The selected gesture does not correspond to any actions in function mode")
+                        return
+                    GesturesMapping.function_object_to_action.update(selected_object, function_action) # new function object-action mapping
+
+        else: # It should not go inside here, because at this point at least 1 object must be selected.
+            print('No object was selected. Shouldn t see this print')
+            drone.no_motion()
+            return
+
 # ─────────────────────── MAIN EXECUTION LOOP ───────────────────────
 
-def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event: Queue, drone: RobotWrapper, stream1_queue: Queue, stream2_queue: Queue):
+def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event, drone: RobotWrapper, stream1_queue: Queue, stream2_queue: Queue):
     """
     Main control loop for interpreting gestures and commanding the drone.
 
@@ -434,7 +556,18 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
     print(f"Drone {drone.__class__} process: starting loop....")
 
     while drone.get_running():
+        obj_detection_event.set() # object detection set by default to enable object-action mapping
+        if not result_object_queue.empty():
+            object_command = result_object_queue.get()
+            if state == FlightState.BASIC_COMMANDS and object_command in GesturesMapping.basic_object_to_action.keys():
+                print(f"Received basic object gesture: {object_command} that is mapped into {GesturesMapping.basic_translate_object(object_command)}")
+                handle_basic_commands(drone, result_gesture_queue, object_command=object_command)
+            elif state == FlightState.FUNCTION_LEVEL and object_command in GesturesMapping.basic_object_to_action.keys():
+                print(f"Received basic object gesture: {object_command} that is mapped into {GesturesMapping.function_translate_object(object_command)}")
+                handle_function_level_commands(drone, result_gesture_queue, result_object_queue, obj_detection_event, object_command=object_command)
+
         if not result_gesture_queue.empty():
+            obj_detection_event.clear() # if a gesture is captured then it is object detection is turned off
             gesture_command = result_gesture_queue.get()
             if(gesture_command == last_gesture):
                 continue
@@ -469,13 +602,13 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
             # Handle commands based on the current mode
             if state == FlightState.BASIC_COMMANDS:
                 state = FlightState.BUSY
-                handle_basic_commands(drone, gesture_command, result_gesture_queue)
+                handle_basic_commands(drone, result_gesture_queue, gesture_command=gesture_command)
                 while not result_gesture_queue.empty(): #try to empty the queue (because during the action it may have recognize some gestures. it should be faster than the feeder, so it shouldn t block.
                     result_gesture_queue.get_nowait()
                 state = FlightState.BASIC_COMMANDS
             elif state == FlightState.FUNCTION_LEVEL:
                 state = FlightState.BUSY
-                handle_function_level_commands(drone, gesture_command, result_gesture_queue, result_object_queue, obj_detection_event)
+                handle_function_level_commands(drone, result_gesture_queue, result_object_queue, obj_detection_event, gesture_command=gesture_command)
                 while not result_gesture_queue.empty():
                     result_gesture_queue.get_nowait() 
                 state = FlightState.FUNCTION_LEVEL
