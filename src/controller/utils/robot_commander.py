@@ -29,6 +29,8 @@ from src.controller.interfaces.robot_wrapper import RobotWrapper
 import src.controller.utils.generate_trajectory as generate_trajectory
 from PIL import Image
 
+TRAJECTORY_WITH_CECKPOINTS = True
+
 # ─────────────────────── FLIGHT MODES ───────────────────────
 
 class FlightState(Enum):
@@ -299,37 +301,48 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
                     selected_object = detected_object
 
             if selected_object:
-                print(f'Selected object is the one closest to the center: {selected_object.categories[0].category_name}')
-                print(f'Bounding box: x={selected_object.bounding_box.origin_x}, y={selected_object.bounding_box.origin_y}, width={selected_object.bounding_box.width}, height={selected_object.bounding_box.height}')
-                obj_to_find = selected_object.categories[0].category_name
-                params.append(obj_to_find)
-                print(f'Executing the action SearchTraj({params})')
-                duration = drone.start_trajectory(params[0]) # call drone method to start trajectory
-                time.sleep(4.0)
-                
-                timeout_duration = duration
-                start_time = time.time()
-                obj_detection_event.set()
-                obj_found = False
-                while (time.time()-start_time) < timeout_duration and not obj_found:
-                    if not result_object_queue.empty():
-                        detection= result_object_queue.get(timeout_duration - (time.time()- start_time)) #TODO check again this parameters/ maybe also get_nowait works
-                        detected_obj = detection.categories[0].category_name
-                        print(f'Found this object: {detected_obj}')
-                        if detected_obj == obj_to_find:
-                            obj_found = True
-                            print(f'Object you were looking for: {obj_to_find} found. Interrupting the trajectory')
-                            if drone.move_enable:
-                                drone.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
+                if TRAJECTORY_WITH_CECKPOINTS:
+                    print(f'Selected object is the one closest to the center: {selected_object.categories[0].category_name}')
+                    print(f'Bounding box: x={selected_object.bounding_box.origin_x}, y={selected_object.bounding_box.origin_y}, width={selected_object.bounding_box.width}, height={selected_object.bounding_box.height}')
+                    obj_to_find = selected_object.categories[0].category_name
+                    params.append(obj_to_find)
+                    print(f'Executing the action SearchTraj({params})')
+                    duration = drone.start_trajectory_with_checkpoints(params[0]) # call drone method to start trajectory with checkpoints
+                    if duration == 0.0:
+                        return
+                    time.sleep(4.0)
+                else:
+                    print(f'Selected object is the one closest to the center: {selected_object.categories[0].category_name}')
+                    print(f'Bounding box: x={selected_object.bounding_box.origin_x}, y={selected_object.bounding_box.origin_y}, width={selected_object.bounding_box.width}, height={selected_object.bounding_box.height}')
+                    obj_to_find = selected_object.categories[0].category_name
+                    params.append(obj_to_find)
+                    print(f'Executing the action SearchTraj({params})')
+                    duration = drone.start_trajectory(params[0]) # call drone method to start trajectory
+                    time.sleep(4.0)
+                    
+                    timeout_duration = duration
+                    start_time = time.time()
+                    obj_detection_event.set()
+                    obj_found = False
+                    while (time.time()-start_time) < timeout_duration and not obj_found:
+                        if not result_object_queue.empty():
+                            detection= result_object_queue.get(timeout_duration - (time.time()- start_time)) #TODO check again this parameters/ maybe also get_nowait works
+                            detected_obj = detection.categories[0].category_name
+                            print(f'Found this object: {detected_obj}')
+                            if detected_obj == obj_to_find:
+                                obj_found = True
+                                print(f'Object you were looking for: {obj_to_find} found. Interrupting the trajectory')
+                                if drone.move_enable:
+                                    drone.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
+                                time.sleep(4.0)
+                                drone.victory_motion()
+                                break
+                    if not obj_found:
+                        if drone.move_enable:
+                            drone.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
                             time.sleep(4.0)
-                            drone.victory_motion()
-                            break
-                if not obj_found:
-                    if drone.move_enable:
-                        drone.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
-                        time.sleep(4.0)
-                    print(f'Obj {obj_to_find} not found in the whole trajectory')
-                    drone.no_motion()
+                        print(f'Obj {obj_to_find} not found in the whole trajectory')
+                        drone.no_motion()
 
             else: # It should not go inside here, because at this point at least 1 object must be selected.
                 print('No object was selected. Shouldn t see this print')

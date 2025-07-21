@@ -218,6 +218,20 @@ class RobotWrapper(ABC):
         pass
 
     @abstractmethod
+    def start_trajectory_with_checkpoints(self, gesture, checkpoints=3, step_duration=3.0, relative=True):
+        """
+        Start the trajectory associated with a gesture in a checkpoint-based manner.
+        At each checkpoint, pause to allow for object recognition via external webcam.
+
+        :param gesture: Name of the gesture.
+        :param checkpoints: Number of steps (waypoints) to divide the trajectory into.
+        :param step_duration: Duration to fly between each checkpoint.
+        :param relative: True if trajectory starts from current drone position
+        :return: Duration of the executed trajectory.
+        """
+        pass
+
+    @abstractmethod
     def start_trajectory(self, gesture, relative=True):
         """
         Execute the trajectory mapped by given gesture.
