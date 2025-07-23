@@ -887,7 +887,7 @@ class CrazyflieWrapper(RobotWrapper):
 
         return durations
 
-    def start_trajectory_with_checkpoints(self, gesture, result_object_queue, obj_to_find=None, checkpoints=3, step_duration=3.0, pause_at_checkpoint=10.0, relative=True):
+    def start_trajectory_with_checkpoints(self, gesture, result_object_queue, obj_to_find, obj_detection_event, checkpoints=3, step_duration=3.0, pause_at_checkpoint=10.0, relative=True):
         print('[BASIC_COMMANDS] Checkpoint-based trajectory command received')
         traj = self.gesture_trajectory_mapping.get(gesture)
         if traj is None:
@@ -901,7 +901,7 @@ class CrazyflieWrapper(RobotWrapper):
         print(f'[UPLOAD] Trajectory uploaded. Total durations: {durations_str}s')
         total_duration = sum(durations)
 
-        obj_found = None
+        obj_found = False
         start_time = time.time()
 
         for i in range(checkpoints):
@@ -910,8 +910,12 @@ class CrazyflieWrapper(RobotWrapper):
 
             # Check object detection queue
             if obj_to_find:
-                while (time.time()-start_time) < pause_at_checkpoint and not obj_found:
+                checkpoint_start_time = time.time()  # Reset timer for this checkpoint
+                while (time.time()-checkpoint_start_time) < pause_at_checkpoint and not obj_found:
                     try:
+                        obj_detection_event.set()
+                        remaining_time = pause_at_checkpoint - (time.time() - checkpoint_start_time)
+                        print(f'Search the object {obj_to_find}... You have {remaining_time} seconds at this checkpoint')
                         detection = result_object_queue.get(timeout=pause_at_checkpoint - (time.time() - start_time))
                         detected_obj = detection.categories[0].category_name
                         print(f'[DETECTION] Found object: {detected_obj}')
@@ -924,9 +928,11 @@ class CrazyflieWrapper(RobotWrapper):
                             self.victory_motion()
                             break
                     except queue.Empty:
-                        print('[INFO] No detection received at this checkpoint')
+                        continue
+                obj_detection_event.clear()
                 if not obj_found:
-                    print('[INFO] No detection received at this checkpoint')
+                    print('[INFO] Not found - No detection received at this checkpoint')
+
         
         if not obj_found and obj_to_find:
             print(f'[FAIL] Object "{obj_to_find}" not found along the whole trajectory')
