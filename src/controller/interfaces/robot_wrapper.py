@@ -218,7 +218,7 @@ class RobotWrapper(ABC):
         pass
 
     @abstractmethod
-    def start_trajectory_with_checkpoints(self, gesture, checkpoints=3, step_duration=3.0, relative=True):
+    def start_trajectory_with_checkpoints(self, gesture, result_object_queue, obj_to_find, obj_detection_event, checkpoints=3, step_duration=3.0, pause_at_checkpoint=10.0, relative=True):
         """
         Start the trajectory associated with a gesture in a checkpoint-based manner.
         At each checkpoint, pause to allow for object recognition via external webcam.
