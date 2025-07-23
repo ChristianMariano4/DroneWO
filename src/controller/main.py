@@ -59,7 +59,7 @@ if __name__ == '__main__':
         # ─────────── Start Object Detection Worker ───────────
         object_process = multiprocessing.Process(
                 target=objects.object_recognizer_function, 
-                args=(stream2_queue, result_gesture_queue, obj_detection_event),
+                args=(stream2_queue, result_object_queue, obj_detection_event),
                 daemon=True
         )
         object_process.start()
