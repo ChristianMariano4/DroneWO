@@ -264,8 +264,8 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
         drone.sound_effect(param_value)
         print(result_object_queue.qsize())
         obj_detection_event.set()
-        print('Show the object to the camera... You have 2 seconds')
-        time.sleep(2.0) #the object must be show to the camera in 2 seconds.
+        print('Show the object to the camera... You have 10 seconds')
+        time.sleep(5) #the object must be show to the camera in 2 seconds.
         obj_detection_event.clear()
         print(result_object_queue.qsize())
         detected_object_list = []
@@ -307,7 +307,7 @@ def handle_function_level_commands(drone: RobotWrapper, gesture_command, result_
                     obj_to_find = selected_object.categories[0].category_name
                     params.append(obj_to_find)
                     print(f'Executing the action SearchTraj({params})')
-                    duration = drone.start_trajectory_with_checkpoints(params[0]) # call drone method to start trajectory with checkpoints
+                    duration = drone.start_trajectory_with_checkpoints(gesture=params[0], result_object_queue=result_object_queue, obj_to_find=params[1], obj_detection_event=obj_detection_event) # call drone method to start trajectory with checkpoints
                     if duration == 0.0:
                         return
                     time.sleep(4.0)
