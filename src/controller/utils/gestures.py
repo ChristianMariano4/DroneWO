@@ -30,7 +30,7 @@ from mediapipe.tasks.python.vision import GestureRecognizer, GestureRecognizerOp
 
 # ─────────────────────── GESTURE & ACTION ENUMS ───────────────────────
 
-class Gestures(Enum):
+class Gestures():
     """
     Enumeration of gestures that the MediaPipe model can recognize.
     These labels must match those in the gesture recognizer model.
@@ -44,7 +44,7 @@ class Gestures(Enum):
     OPEN_PALM = "Open_Palm"
     NONE = "None"
 
-class Actions(Enum):
+class Actions():
     """
     Enumeration of drone control actions mapped from recognized gestures.
     Actions are divided by operating mode (basic or functional).
