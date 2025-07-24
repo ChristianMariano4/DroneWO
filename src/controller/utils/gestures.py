@@ -13,6 +13,7 @@ natural human-drone interaction interface.
 ───────────────────────────────────────────────────────────────
 """
 
+from enum import Enum
 import sys
 import termios
 import threading
@@ -49,15 +50,16 @@ class Actions():
     Actions are divided by operating mode (basic or functional).
     """
     # Basic mode actions
-    TAKE_OFF = "take_off",
+    TAKE_OFF = "take_off"
     LAND = "land"
-    START_TRAJECTORY = "start_trajectory",
-    RECORD_TRAJECTORY = "record_trajectory",
-    VICTORY = "victory",
+    START_TRAJECTORY = "start_trajectory"
+    RECORD_TRAJECTORY = "record_trajectory"
+    VICTORY = "victory"
+    DEFINE_OBJ_ACTION_MAPPING = "define_obj_action_mapping"
     
     # Function mode actions
-    SEARCH_TRAJECTORY = "search_trajectory",
-    TAKE_PHOTO = "take_photo",
+    SEARCH_TRAJECTORY = "search_trajectory"
+    TAKE_PHOTO = "take_photo"
 
     # Shared
     NOT_DEFINED = "not_defined"
@@ -74,8 +76,9 @@ class GesturesMapping:
         Gestures.THUMB_DOWN: Actions.LAND,
         Gestures.I_LOVE_YOU: Actions.START_TRAJECTORY,
         Gestures.POINTING_UP: Actions.RECORD_TRAJECTORY,
-        Gestures.VICTORY: Actions.VICTORY,
-        Gestures.CLOSED_FIST: Actions.NOT_DEFINED
+        Gestures.VICTORY: Actions.DEFINE_OBJ_ACTION_MAPPING,
+        Gestures.CLOSED_FIST: Actions.NOT_DEFINED,
+        Gestures.OPEN_PALM: Actions.NOT_DEFINED
     }
 
     # Mapping for functional commands
@@ -84,20 +87,37 @@ class GesturesMapping:
         Gestures.POINTING_UP: Actions.TAKE_PHOTO,
         Gestures.THUMB_UP: Actions.NOT_DEFINED,
         Gestures.THUMB_DOWN: Actions.NOT_DEFINED,
-        Gestures.VICTORY: Actions.NOT_DEFINED,
-        Gestures.CLOSED_FIST: Actions.NOT_DEFINED
+        Gestures.VICTORY: Actions.DEFINE_OBJ_ACTION_MAPPING,
+        Gestures.CLOSED_FIST: Actions.NOT_DEFINED,
+        Gestures.OPEN_PALM: Actions.NOT_DEFINED
     }
+
+    # Dynamic mapping in basic mode from object to action defined at runtime by user
+    basic_object_to_action = {} 
+
+    # Dynamic mapping in function mode from object to action defined at runtime by user
+    function_object_to_action = {} 
 
 
     @staticmethod
     def basic_translate_gesture(gesture):
         """Return the corresponding action in BASIC mode for a gesture."""
-        return GesturesMapping.basic_gesture_to_action.get(gesture, f"[BASIC_MODE]: {Actions.NOT_DEFINED}")
+        return GesturesMapping.basic_gesture_to_action.get(gesture, Actions.NOT_DEFINED)
 
     @staticmethod
     def function_translate_gesture(gesture):
         """Return the corresponding action in FUNCTIONAL mode for a gesture."""
-        return GesturesMapping.function_gesture_to_action.get(gesture, f"[FUNCTION_MODE]: {Actions.NOT_DEFINED}")
+        return GesturesMapping.function_gesture_to_action.get(gesture, Actions.NOT_DEFINED)
+    
+    @staticmethod
+    def basic_translate_object(object):
+        """Return the corresponding action in BASIC mode for an object."""
+        return GesturesMapping.basic_object_to_action.get(object, Actions.NOT_DEFINED)
+
+    @staticmethod
+    def function_translate_object(object):
+        """Return the corresponding action in FUNCTIONAL mode for a object."""
+        return GesturesMapping.function_object_to_action.get(object, Actions.NOT_DEFINED)
 
 # ─────────────────────── DRAWING CONFIG ───────────────────────
 
