@@ -124,7 +124,7 @@ def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, resu
     # if no gesture is passed as argument, then it means we are in a case of object-action mapping
     if gesture_command != Gestures.NONE:
         translated_command = GesturesMapping.basic_translate_gesture(gesture_command)
-    elif gesture_command != None:
+    elif object_command != None:
         translated_command = GesturesMapping.basic_translate_object(object_command)
     else:
         return
@@ -235,7 +235,7 @@ def handle_function_level_commands(drone: RobotWrapper, result_gesture_queue, re
     # if no gesture is passed as argument, then it means we are in a case of object-action mapping
     if gesture_command != Gestures.NONE:
         translated_command = GesturesMapping.function_translate_gesture(gesture_command)
-    elif gesture_command != None:
+    elif object_command != None:
         translated_command = GesturesMapping.function_translate_object(object_command)
     else:
         return
@@ -422,32 +422,39 @@ def handle_function_level_commands(drone: RobotWrapper, result_gesture_queue, re
 def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event, flight_state: FlightState):
     print('[BASIC_COMMANDS] Define object-action mapping command received')
     print('Waiting for parameters...')
+    time.sleep(1)
     params = []
     print('Waiting for parameter 1 (gesture whose related action is going to be overwritten)...')
     try:
+        t = time.time()
+        while not result_gesture_queue.empty():
+            last = result_gesture_queue.get_nowait()
+        print(time.time()-t)
+
         # Parameter1: read new gesture
         timeout_duration = 5
-        start_time = time.time()
         user_gesture = result_gesture_queue.get(timeout=timeout_duration)
+
+        start_time = time.time()
+
         while (user_gesture == Gestures.NONE):
+            print("in while")
             elapsed_time = time.time() - start_time
             if elapsed_time > timeout_duration:
                 print("Gesture selection timed out!")
                 drone.no_motion()
                 return
             user_gesture = result_gesture_queue.get(timeout=timeout_duration - elapsed_time)
-
-        else:
-            print('No gesture received')
-            drone.no_motion(duration=0.4)
         
     except Empty:
         print("No gesture received in the given timeout period.")
         drone.no_motion(duration=0.4)
+        return
 
     time.sleep(3.0)
 
     # Parameter 2. Note: if you are here, then the param1 is valid
+    print(f"Parameter 1 is: {user_gesture}")
     print('Waiting for parameter 2 (object to use to overwrite)...')
     param_value = 3
     drone.sound_effect(param_value)
@@ -487,14 +494,16 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
 
             # calculate distance from the center of the screen
             distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
-            print(f'Object detected is {detected_object.categories[0].category_name}: Distance from the center: {distance}')
 
             # Check if this object is the closer to the center respect to the others
             if distance < min_distance:
                 min_distance = distance
                 selected_object = detected_object
 
+        
         if selected_object:
+            selected_object=selected_object.categories[0].category_name
+            print(f'Object detected is {selected_object}: Distance from the center: {distance}')
             # overwrite related action
             if user_gesture in GesturesMapping.function_gesture_to_action:
                 if flight_state == FlightState.BASIC_COMMANDS:
@@ -502,13 +511,13 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
                     if basic_action == Actions.NOT_DEFINED:
                         print("The selected gesture does not correspond to any actions in basic mode")
                         return
-                    GesturesMapping.basic_object_to_action.update(selected_object, basic_action) # new basic object-action mapping
+                    GesturesMapping.basic_object_to_action.update({selected_object: basic_action}) # new basic object-action mapping
                 elif flight_state == FlightState.FUNCTION_LEVEL:
                     function_action = GesturesMapping.function_translate_gesture(user_gesture)
                     if function_action == Actions.NOT_DEFINED:
                         print("The selected gesture does not correspond to any actions in function mode")
                         return
-                    GesturesMapping.function_object_to_action.update(selected_object, function_action) # new function object-action mapping
+                    GesturesMapping.function_object_to_action.update({selected_object: function_action}) # new function object-action mapping
 
         else: # It should not go inside here, because at this point at least 1 object must be selected.
             print('No object was selected. Shouldn t see this print')
@@ -557,8 +566,11 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
 
     while drone.get_running():
         obj_detection_event.set() # object detection set by default to enable object-action dynamic mapping
+
+        # if an object is recognized
         if not result_object_queue.empty():
             object_command = result_object_queue.get()
+            object_command = object_command.categories[0].category_name
             if state == FlightState.BASIC_COMMANDS and object_command in GesturesMapping.basic_object_to_action.keys():
                 print(f"Received basic object gesture: {object_command} that is mapped into {GesturesMapping.basic_translate_object(object_command)}")
                 handle_basic_commands(drone, result_gesture_queue, result_object_queue, obj_detection_event, object_command=object_command)
