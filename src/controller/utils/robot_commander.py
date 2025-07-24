@@ -459,7 +459,7 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
     print(result_object_queue.qsize())
     obj_detection_event.set()
     print('Show the object to the camera... You have 2 seconds')
-    time.sleep(2.0) #the object must be show to the camera in 2 seconds.
+    time.sleep(5.0) #the object must be show to the camera in 2 seconds.
     obj_detection_event.clear()
     print(result_object_queue.qsize())
     detected_object_list = []
@@ -487,7 +487,7 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
 
             # calculate distance from the center of the screen
             distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
-            print(f'Object {detected_object.categories[0].category_name}: Distance from the center: {distance}')
+            print(f'Object detected is {detected_object.categories[0].category_name}: Distance from the center: {distance}')
 
             # Check if this object is the closer to the center respect to the others
             if distance < min_distance:
@@ -556,12 +556,12 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
     print(f"Drone {drone.__class__} process: starting loop....")
 
     while drone.get_running():
-        obj_detection_event.set() # object detection set by default to enable object-action mapping
+        obj_detection_event.set() # object detection set by default to enable object-action dynamic mapping
         if not result_object_queue.empty():
             object_command = result_object_queue.get()
             if state == FlightState.BASIC_COMMANDS and object_command in GesturesMapping.basic_object_to_action.keys():
                 print(f"Received basic object gesture: {object_command} that is mapped into {GesturesMapping.basic_translate_object(object_command)}")
-                handle_basic_commands(drone, result_gesture_queue, object_command=object_command)
+                handle_basic_commands(drone, result_gesture_queue, result_object_queue, obj_detection_event, object_command=object_command)
             elif state == FlightState.FUNCTION_LEVEL and object_command in GesturesMapping.basic_object_to_action.keys():
                 print(f"Received basic object gesture: {object_command} that is mapped into {GesturesMapping.function_translate_object(object_command)}")
                 handle_function_level_commands(drone, result_gesture_queue, result_object_queue, obj_detection_event, object_command=object_command)
@@ -602,7 +602,7 @@ def command_robot(result_gesture_queue: Queue, result_object_queue: Queue, obj_d
             # Handle commands based on the current mode
             if state == FlightState.BASIC_COMMANDS:
                 state = FlightState.BUSY
-                handle_basic_commands(drone, result_gesture_queue, gesture_command=gesture_command)
+                handle_basic_commands(drone, result_gesture_queue, result_object_queue, obj_detection_event, gesture_command=gesture_command)
                 while not result_gesture_queue.empty(): #try to empty the queue (because during the action it may have recognize some gestures. it should be faster than the feeder, so it shouldn t block.
                     result_gesture_queue.get_nowait()
                 state = FlightState.BASIC_COMMANDS
