@@ -100,13 +100,13 @@ class MediapipeObjectRecognizer:
             
             # Queue detections immediately if event is active
             if self.obj_detection_event.is_set() and len(result.detections) > 0:
-                print(f"[DEBUG] Event is active, queueing {len(result.detections)} detections immediately")
+                # print(f"[DEBUG] Event is active, queueing {len(result.detections)} detections immediately")
                 for detection in result.detections:
                     try:
                         self.result_queue.put(detection, timeout=0.1)
                         category_name = detection.categories[0].category_name if detection.categories else "Unknown"
                         confidence = detection.categories[0].score if detection.categories else 0
-                        print(f"[DEBUG] Queued detection: {category_name} ({confidence:.2f})")
+                        # print(f"[DEBUG] Queued detection: {category_name} ({confidence:.2f})")
                     except Exception as e:
                         print(f"[ERROR] Failed to queue detection in callback: {e}")
 
@@ -205,12 +205,12 @@ class MediapipeObjectRecognizer:
 
                     # Process and draw detections if event is active
                     if self.obj_detection_event.is_set():
-                        print(f"[DEBUG] Detection event is set, checking for results...")  # ADDED: Debug info
+                        # print(f"[DEBUG] Detection event is set, checking for results...")  # ADDED: Debug info
                         
-                        with self.detection_lock:  # ADDED: Thread safety
+                        with self.detection_lock:  # Thread safety
                             if self.latest_detection_result is not None:
                                 num_detections = len(self.latest_detection_result.detections)
-                                print(f"[DEBUG] Processing {num_detections} detections for display")  # ADDED: Debug info
+                                # print(f"[DEBUG] Processing {num_detections} detections for display")  # ADDED: Debug info
                                 
                                 # Draw detections on frame (queuing now happens in callback)
                                 annotated_image = self.draw_detections(current_frame, self.latest_detection_result)
