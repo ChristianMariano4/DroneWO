@@ -93,7 +93,7 @@ class MediapipeObjectRecognizer:
         """
         self.latest_detection_result = result
 
-    def draw_detections(image, detection_result) -> np.ndarray:
+    def draw_detections(self, image, detection_result) -> np.ndarray:
         """
         Draw bounding boxes and labels on detected objects.
 
