@@ -29,7 +29,7 @@ from src.controller.interfaces.robot_wrapper import RobotWrapper
 import src.controller.utils.generate_trajectory as generate_trajectory
 from PIL import Image
 
-TRAJECTORY_WITH_CECKPOINTS = True
+TRAJECTORY_WITH_CHECKPOINTS = True
 
 # ─────────────────────── FLIGHT MODES ───────────────────────
 
@@ -324,7 +324,7 @@ def handle_function_level_commands(drone: RobotWrapper, result_gesture_queue, re
                     selected_object = detected_object
 
             if selected_object:
-                if TRAJECTORY_WITH_CECKPOINTS:
+                if TRAJECTORY_WITH_CHECKPOINTS:
                     print(f'Selected object is the one closest to the center: {selected_object.categories[0].category_name}')
                     print(f'Bounding box: x={selected_object.bounding_box.origin_x}, y={selected_object.bounding_box.origin_y}, width={selected_object.bounding_box.width}, height={selected_object.bounding_box.height}')
                     obj_to_find = selected_object.categories[0].category_name
