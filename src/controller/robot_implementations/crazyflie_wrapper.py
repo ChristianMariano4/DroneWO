@@ -260,6 +260,8 @@ class OBSStreamingThread(threading.Thread):
                     q.put_nowait(frame)
                 except queue.Full:
                     pass
+                except queue.Empty:
+                    pass
 
             try:
                 while not self.frame_buffer_q.empty():
@@ -787,20 +789,25 @@ class CrazyflieWrapper(RobotWrapper):
         time.sleep(duration + 1.0)  # Add buffer time
 
 
-    def _run_partial_sequence(self, base_trajectory_id, checkpoint_index, duration):
+    def _run_partial_sequence(self, base_trajectory_id, checkpoint_index, duration, relative=True):
         """
-        Run a trajectory sequence, initiating takeoff if not already flying.
+        Run a specific sub-trajectory.
 
-        :param base_trajectory_id: ID of the trajectory.
-        :param checkpoint_index: ID of the subpart.
+        :param base_trajectory_id: Base ID of the trajectory.
+        :param checkpoint_index: Index of the checkpoint/sub-trajectory.
         :param duration: Duration of the trajectory in seconds.
+        :param relative: Whether to execute relative to current position (only for first segment).
         """
         if not self.is_flying:
             self.takeoff(height=0.4, duration=2.0)
             time.sleep(2.0)
             self.is_flying = True
+        
+        # Use the correct trajectory ID
         traj_id = base_trajectory_id + checkpoint_index
-        self._start_trajectory(traj_id, time_scale=1.0, relative=True)
+        print(f"[DEBUG] Starting trajectory ID {traj_id} (checkpoint {checkpoint_index}) - relative={relative}")
+        
+        self._start_trajectory(traj_id, time_scale=1.0, relative=relative)
         # Wait for trajectory to complete
         time.sleep(duration + 1.0)  # Add buffer time
 
@@ -841,26 +848,33 @@ class CrazyflieWrapper(RobotWrapper):
         :param checkpoints: Number of chunks to split the trajectory into.
         :return: List of durations for each sub-trajectory.
         """
+        print(f"[DEBUG] Total trajectory rows: {len(trajectory)}")
+
         # 1. Split trajectory into N approximately equal chunks
-        chunked_trajectories = [[] for _ in range(checkpoints)]
-        total_duration = sum(float(row[0]) for row in trajectory)
-        target_duration_per_chunk = total_duration / checkpoints
-
-        current_chunk = 0
-        current_duration = 0.0
-
-        for row in trajectory:
-            duration = float(row[0])
-            if current_duration >= target_duration_per_chunk and current_chunk < checkpoints-1:
-                current_chunk += 1
-                current_duration = 0.0
-            chunked_trajectories[current_chunk].append(row)
-            current_duration += duration
+        chunk_size = len(trajectory) // checkpoints
+        remainder = len(trajectory) % checkpoints
+        
+        chunked_trajectories = []
+        start_idx = 0
+        
+        for i in range(checkpoints):
+            # Distribute remainder rows among first chunks
+            current_chunk_size = chunk_size + (1 if i < remainder else 0)
+            end_idx = start_idx + current_chunk_size
+            
+            chunk = trajectory[start_idx:end_idx]
+            chunked_trajectories.append(chunk)
+            start_idx = end_idx
         
         durations = []
 
         # 2. Upload each chunk as a separate trajectory
         for i, chunk in enumerate(chunked_trajectories):
+            print(f"[DEBUG] Chunk {i} has {len(chunk)} rows")
+            if len(chunk) == 0:
+                print(f"[ERROR] Chunk {i} is empty!")
+                continue
+                
             traj_id = base_trajectory_id + i            
             trajectory_mem = self.cf.mem.get_mems(MemoryElement.TYPE_TRAJ)[0]
             trajectory_mem.trajectory = []
@@ -887,38 +901,42 @@ class CrazyflieWrapper(RobotWrapper):
 
         return durations
 
-    def start_trajectory_with_checkpoints(self, gesture, result_object_queue, obj_to_find, obj_detection_event, checkpoints=3, step_duration=3.0, pause_at_checkpoint=10.0, relative=True):
+    def start_trajectory_with_checkpoints(self, gesture, result_object_queue, obj_to_find, obj_detection_event, checkpoints=3, step_duration=3.0, pause_at_iteration=10.0, relative=True):
         print('[BASIC_COMMANDS] Checkpoint-based trajectory command received')
         traj = self.gesture_trajectory_mapping.get(gesture)
         if traj is None:
             print(f'[ERROR] No trajectory mapped to gesture: {gesture}')
             return 0.0
-        # print(traj)
 
-        trajectory_id = 1  # for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie
-        durations = self._upload_trajectory_multi(trajectory_id, traj, checkpoints=3)  # duration=around 15s
-        durations_str = ", ".join(f"{d:.2f}s" for d in durations)
-        print(f'[UPLOAD] Trajectory uploaded. Total durations: {durations_str}s')
-        total_duration = sum(durations)
+        trajectory_id = 1  # Base ID for all sub-trajectories
+        duration = self._upload_trajectory(trajectory_id, traj, checkpoints)
+        total_duration = 0.0
+        print(f'[UPLOAD] Trajectory uploaded, duration: {duration}')
+        # total_duration = sum(durations)
 
         obj_found = False
-        start_time = time.time()
 
-        for i in range(checkpoints):
-            print(f'[CHECKPOINT {i+1}/{checkpoints}] Executing segment')
-            self._run_partial_sequence(1, i, durations[i])
+        num_ieration = 0
+        while True:
+            num_ieration += 1
+            print(f'Iteration {num_ieration}')
+            
+            
+            # Execute the trajectory segment
+            self._run_sequence(trajectory_id, duration)
 
             # Check object detection queue
             if obj_to_find:
-                checkpoint_start_time = time.time()  # Reset timer for this checkpoint
-                while (time.time()-checkpoint_start_time) < pause_at_checkpoint and not obj_found:
+                iteration_start_time = time.time()
+                while (time.time() - iteration_start_time) < pause_at_iteration and not obj_found:
                     try:
                         obj_detection_event.set()
-                        remaining_time = pause_at_checkpoint - (time.time() - checkpoint_start_time)
-                        print(f'Search the object {obj_to_find}... You have {remaining_time} seconds at this checkpoint')
-                        detection = result_object_queue.get(timeout=pause_at_checkpoint - (time.time() - start_time))
+                        remaining_time = pause_at_iteration - (time.time() - iteration_start_time)
+                        
+                        detection = result_object_queue.get(timeout=1.0)  # Check every second
                         detected_obj = detection.categories[0].category_name
                         print(f'[DETECTION] Found object: {detected_obj}')
+                        
                         if detected_obj == obj_to_find:
                             obj_found = True
                             print(f'[SUCCESS] Object "{obj_to_find}" found at checkpoint {i+1}')
@@ -929,17 +947,24 @@ class CrazyflieWrapper(RobotWrapper):
                             break
                     except queue.Empty:
                         continue
+                        
                 obj_detection_event.clear()
                 if not obj_found:
-                    print('[INFO] Not found - No detection received at this checkpoint')
+                    print(f'[INFO] Object not found at checkpoint {num_ieration}')
+                else:
+                    print(f'[INFO] Object found at checkpoint {num_ieration}')
+                    break
+                
+        total_duration = num_ieration * duration
 
-        
-        if not obj_found and obj_to_find:
-            print(f'[FAIL] Object "{obj_to_find}" not found along the whole trajectory')
-            if self.move_enable:
-                self.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
-                time.sleep(4.0)
-            self.no_motion()
+
+        # if not obj_found and obj_to_find:
+        #     print(f'[FAIL] Object "{obj_to_find}" not found along the whole trajectory')
+        #     if self.move_enable:
+        #         self.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
+        #         time.sleep(4.0)
+        #     self.no_motion()
+            
         return total_duration
 
     def start_trajectory(self, gesture, relative=True):
