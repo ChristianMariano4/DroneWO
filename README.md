@@ -57,6 +57,13 @@ This will:
 
 ---
 
+### How to use with DJI Osmo Pocket
+
+1. Enable screen mirroring from pc with `uxplay -vs glimagesink`
+2. Connect phone with cable to pc and turn on screen mirroring
+3. Turn on DJI Osmo Pocket and connect with phone
+4. Open OBS and start virtual camera
+
 ## ✋ Gesture Commands
 
 | Gesture          | Basic Mode Action     | Functional Mode Action |
@@ -158,6 +165,8 @@ The Drone-WO system is based on **multiprocessing**, **modular drone control**, 
 
 - Streams video feed from the drone to `http://localhost:5000`.
 - Helps with debugging and live monitoring.
+
+# Documentation
 
 # Documentation
 
