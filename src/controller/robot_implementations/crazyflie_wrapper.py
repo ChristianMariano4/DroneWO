@@ -423,7 +423,8 @@ class CrazyflieWrapper(RobotWrapper):
         self.streaming_thread = None
         self.stream_on = False
         self.connected = False
-        self.link_uri = 'radio://0/80/2M/E7E7E7E7E7'
+        # self.link_uri = 'radio://0/80/2M/E7E7E7E7E7'
+        self.link_uri = 'radio://0/40/2M/BADF00D000'
         self.z_target = 0.5  # Default target height in meters
         
         # Video streaming components
@@ -909,7 +910,7 @@ class CrazyflieWrapper(RobotWrapper):
             return 0.0
 
         trajectory_id = 1  # Base ID for all sub-trajectories
-        duration = self._upload_trajectory(trajectory_id, traj, checkpoints)
+        duration = self._upload_trajectory(trajectory_id, traj)
         total_duration = 0.0
         print(f'[UPLOAD] Trajectory uploaded, duration: {duration}')
         # total_duration = sum(durations)
@@ -923,6 +924,9 @@ class CrazyflieWrapper(RobotWrapper):
             
             
             # Execute the trajectory segment
+            self.land()
+            self.takeoff()
+
             self._run_sequence(trajectory_id, duration)
 
             # Check object detection queue
@@ -939,7 +943,7 @@ class CrazyflieWrapper(RobotWrapper):
                         
                         if detected_obj == obj_to_find:
                             obj_found = True
-                            print(f'[SUCCESS] Object "{obj_to_find}" found at checkpoint {i+1}')
+                            print(f'[SUCCESS] Object "{obj_to_find}" found at checkpoint {num_ieration+1}')
                             if self.move_enable:
                                 self.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
                                 time.sleep(4.0)
