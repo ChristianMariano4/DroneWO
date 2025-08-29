@@ -422,7 +422,7 @@ def handle_function_level_commands(drone: RobotWrapper, result_gesture_queue, re
 def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event, flight_state: FlightState):
     print('[BASIC_COMMANDS] Define object-action mapping command received')
     print('Waiting for parameters...')
-    time.sleep(1)
+    time.sleep(3.0)
     params = []
     print('Waiting for parameter 1 (gesture whose related action is going to be overwritten)...')
     try:
@@ -438,7 +438,7 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
         start_time = time.time()
 
         while (user_gesture == Gestures.NONE):
-            print("in while")
+            # print("in while")
             elapsed_time = time.time() - start_time
             if elapsed_time > timeout_duration:
                 print("Gesture selection timed out!")
@@ -450,11 +450,11 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
         print("No gesture received in the given timeout period.")
         drone.no_motion(duration=0.4)
         return
-
+    
+    print(f"Parameter 1 is: {user_gesture}")
     time.sleep(3.0)
 
     # Parameter 2. Note: if you are here, then the param1 is valid
-    print(f"Parameter 1 is: {user_gesture}")
     print('Waiting for parameter 2 (object to use to overwrite)...')
     param_value = 3
     drone.sound_effect(param_value)
@@ -463,10 +463,10 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
     time.sleep(1.0)
     param_value = 6
     drone.sound_effect(param_value)
-    print(result_object_queue.qsize())
+    print(f"Object queue size: {result_object_queue.qsize()}")
     obj_detection_event.set()
-    print('Show the object to the camera... You have 2 seconds')
-    time.sleep(5.0) #the object must be show to the camera in 2 seconds.
+    print('Show the object to the camera... You have 5 seconds')
+    time.sleep(5.0) #the object must be show to the camera in 5 seconds.
     obj_detection_event.clear()
     print(result_object_queue.qsize())
     detected_object_list = []
