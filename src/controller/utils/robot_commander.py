@@ -476,9 +476,12 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
         return
     else:
         while not result_object_queue.empty():
-            detected_object_list.append(result_object_queue.get_nowait())
+            result = result_object_queue.get_nowait()
+            # Avoid using person as object detected
+            if result.categories[0].category_name != 'person':
+                detected_object_list.append(result)
 
-        print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
+        print(f'Number of object detected in the 5s interval : {result_object_queue.qsize()}')
         selected_object = None
         min_distance = float('inf')
 
