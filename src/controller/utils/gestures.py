@@ -60,6 +60,8 @@ class Actions():
     # Function mode actions
     SEARCH_TRAJECTORY = "search_trajectory"
     TAKE_PHOTO = "take_photo"
+    CREATE_NEW_POINT = "create_new_point"
+    GOTO_POINT = "goto_point"
 
     # Shared
     NOT_DEFINED = "not_defined"
@@ -76,7 +78,7 @@ class GesturesMapping:
         Gestures.THUMB_DOWN: Actions.LAND,
         Gestures.I_LOVE_YOU: Actions.START_TRAJECTORY,
         Gestures.POINTING_UP: Actions.RECORD_TRAJECTORY,
-        Gestures.VICTORY: Actions.DEFINE_OBJ_ACTION_MAPPING,
+        Gestures.VICTORY: Actions.VICTORY,
         Gestures.CLOSED_FIST: Actions.NOT_DEFINED,
         Gestures.OPEN_PALM: Actions.NOT_DEFINED
     }
@@ -84,10 +86,10 @@ class GesturesMapping:
     # Mapping for functional commands
     function_gesture_to_action = {
         Gestures.I_LOVE_YOU: Actions.SEARCH_TRAJECTORY,
-        Gestures.POINTING_UP: Actions.TAKE_PHOTO,
+        Gestures.POINTING_UP: Actions.CREATE_NEW_POINT,
         Gestures.THUMB_UP: Actions.NOT_DEFINED,
         Gestures.THUMB_DOWN: Actions.NOT_DEFINED,
-        Gestures.VICTORY: Actions.DEFINE_OBJ_ACTION_MAPPING,
+        Gestures.VICTORY: Actions.GOTO_POINT,
         Gestures.CLOSED_FIST: Actions.NOT_DEFINED,
         Gestures.OPEN_PALM: Actions.NOT_DEFINED
     }
@@ -96,8 +98,7 @@ class GesturesMapping:
     basic_object_to_action = {} 
 
     # Dynamic mapping in function mode from object to action defined at runtime by user
-    function_object_to_action = {} 
-
+    function_object_to_action = {}     
 
     @staticmethod
     def basic_translate_gesture(gesture):

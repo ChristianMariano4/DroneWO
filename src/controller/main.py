@@ -66,7 +66,7 @@ if __name__ == '__main__':
 
         # ─────────── Initialize Drone ───────────
         # drone = TelloWrapper(stream1_queue, stream2_queue, move_enable=True)
-        drone = CrazyflieWrapper(stream1_queue, stream2_queue, move_enable=True)
+        drone = CrazyflieWrapper(stream1_queue, stream2_queue, move_enable=False)
 
 
         # ─────────── Main Drone Command Loop ───────────

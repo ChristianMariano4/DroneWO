@@ -431,7 +431,9 @@ class CrazyflieWrapper(RobotWrapper):
         self.ai_deck_client = None
 
     # ───── BASIC DRONE CONTROL ─────
-
+    def get_scf(self):
+        return self.scf
+    
     def connect(self):
         """Connect to the Crazyflie"""
         cflib.crtp.init_drivers()
@@ -451,7 +453,8 @@ class CrazyflieWrapper(RobotWrapper):
             self.commander = self.scf.cf.high_level_commander
             
             # Reset and wait for Kalman estimator stabilization
-            self.reset_kalman_estimator()
+            if self.move_enable:
+                self.reset_kalman_estimator()
             
             self.connected = True
             print("Connected to Crazyflie - Ready for flight")
@@ -599,7 +602,7 @@ class CrazyflieWrapper(RobotWrapper):
             self.go_to(0, 0, 0, -math.pi / 5, duration)
             time.sleep(duration)
         else:
-            print("Not in FLIGHT_MODE, or not flying.")
+            print("No motion -> Not in FLIGHT_MODE, or not flying.")
 
     def victory_motion(self, duration=0.5):
         """
@@ -700,7 +703,7 @@ class CrazyflieWrapper(RobotWrapper):
         """Set the internal flag indicating whether the drone is flying."""
         self.is_flying = value
     
-    def create_new_trajectory(self, gesture, duration_s=15):
+    def create_new_trajectory(self, gesture, duration_s=5):
         """
         Record a new trajectory and associate it with a gesture.
 
@@ -714,7 +717,7 @@ class CrazyflieWrapper(RobotWrapper):
         header, dataTraj = utils.import_csv('traj.csv')
         self.gesture_trajectory_mapping.update({gesture: dataTraj})
         print(f'DICTIONARY: {self.gesture_trajectory_mapping}')
-        self.sound_effect(7)
+        self.sound_effect(6)
 
     def _record_trajectory(self, duration_s):
         """
@@ -730,9 +733,9 @@ class CrazyflieWrapper(RobotWrapper):
 
         timed_waypoints = {'t': [], 'x': [], 'y': [], 'z': [], 'yaw': []}
 
-        self.sound_effect(3)
         for count in ['3', '2', '1']:
             print(count)
+            self.sound_effect(3)
             time.sleep(1)
         print('Start recording...')
         self.sound_effect(6)
@@ -749,6 +752,7 @@ class CrazyflieWrapper(RobotWrapper):
                         timed_waypoints[key].append(data[f'stateEstimate.{key}'])
                 timed_waypoints['t'].append(t)
                 if time.time() > end_time:
+                    self.sound_effect(6)
                     utils.save_to_csv(timed_waypoints, 'my_timed_waypoints_yaw.csv')
                     print("CSV saved.")
                     break
@@ -770,7 +774,10 @@ class CrazyflieWrapper(RobotWrapper):
         :param time_scale: Scale factor to slow down or speed up the trajectory.
         :param relative: If True, trajectory is interpreted relative to current position.
         """
-        self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
+        if self.move_enable:
+            self.commander.start_trajectory(trajectory_id, time_scale, relative=relative)
+        else:
+            print("Start trajectory")
 
     def _run_sequence(self, trajectory_id, duration):
         """
@@ -779,16 +786,57 @@ class CrazyflieWrapper(RobotWrapper):
         :param trajectory_id: ID of the trajectory.
         :param duration: Duration of the trajectory in seconds.
         """
-        if not self.is_flying:
-            utils.print_t("_run_sequence function before taking off")
-            self.takeoff(height=0.4, duration=2.0)
-            utils.print_t("_run_sequence function after taking off")
-            time.sleep(2.0)
-            self.is_flying = True
+        # if not self.is_flying:
+            # utils.print_t("_run_sequence function before taking off")
+            # self.takeoff(height=0.4, duration=2.0)
+            # utils.print_t("_run_sequence function after taking off")
+            # time.sleep(2.0)
+        self.is_flying = True
         self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
         # Wait for trajectory to complete
         time.sleep(duration + 1.0)  # Add buffer time
 
+    
+    def _run_sequence_and_search(self, trajectory_id, duration, obj_to_find, obj_detection_event, result_object_queue):
+        """
+        Run a trajectory sequence, initiating takeoff if not already flying, and in the meanwhile search for the object.
+
+        :param trajectory_id: ID of the trajectory.
+        :param duration: Duration of the trajectory in seconds.
+        """
+        # if not self.is_flying:
+        #     utils.print_t("_run_sequence function before taking off")
+        #     self.takeoff(height=0.4, duration=2.0)
+        #     utils.print_t("_run_sequence function after taking off")
+        #     time.sleep(2.0)
+        self.is_flying = True
+        self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
+
+        # Check object detection queue
+        if obj_to_find:
+            iteration_start_time = time.time()
+            while (time.time() - iteration_start_time) < duration:
+                try:
+                    obj_detection_event.set()
+                    remaining_time = duration - (time.time() - iteration_start_time)
+                    
+                    detection = result_object_queue.get(timeout=1.0)  # Check every second
+                    detected_obj = detection.categories[0].category_name
+                    print(f'[DETECTION] Found object: {detected_obj}')
+                    
+                    if detected_obj == obj_to_find:
+                        print(f'[SUCCESS] Object "{obj_to_find}" found')
+                        if self.move_enable:
+                            # self.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
+                            time.sleep(4.0)
+                        self.victory_motion()
+                        return
+                except queue.Empty:
+                    continue
+                    
+            obj_detection_event.clear()
+
+            self.no_motion()
 
     def _run_partial_sequence(self, base_trajectory_id, checkpoint_index, duration, relative=True):
         """
@@ -915,61 +963,8 @@ class CrazyflieWrapper(RobotWrapper):
         print(f'[UPLOAD] Trajectory uploaded, duration: {duration}')
         # total_duration = sum(durations)
 
-        obj_found = False
-
-        num_ieration = 0
-        while True:
-            num_ieration += 1
-            print(f'Iteration {num_ieration}')
+        self._run_sequence_and_search(trajectory_id, duration, obj_to_find, obj_detection_event, result_object_queue)
             
-            
-            # Execute the trajectory segment
-            self.land()
-            self.takeoff()
-
-            self._run_sequence(trajectory_id, duration)
-
-            # Check object detection queue
-            if obj_to_find:
-                iteration_start_time = time.time()
-                while (time.time() - iteration_start_time) < pause_at_iteration and not obj_found:
-                    try:
-                        obj_detection_event.set()
-                        remaining_time = pause_at_iteration - (time.time() - iteration_start_time)
-                        
-                        detection = result_object_queue.get(timeout=1.0)  # Check every second
-                        detected_obj = detection.categories[0].category_name
-                        print(f'[DETECTION] Found object: {detected_obj}')
-                        
-                        if detected_obj == obj_to_find:
-                            obj_found = True
-                            print(f'[SUCCESS] Object "{obj_to_find}" found at checkpoint {num_ieration+1}')
-                            if self.move_enable:
-                                self.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
-                                time.sleep(4.0)
-                            self.victory_motion()
-                            break
-                    except queue.Empty:
-                        continue
-                        
-                obj_detection_event.clear()
-                if not obj_found:
-                    print(f'[INFO] Object not found at checkpoint {num_ieration}')
-                else:
-                    print(f'[INFO] Object found at checkpoint {num_ieration}')
-                    break
-                
-        total_duration = num_ieration * duration
-
-
-        # if not obj_found and obj_to_find:
-        #     print(f'[FAIL] Object "{obj_to_find}" not found along the whole trajectory')
-        #     if self.move_enable:
-        #         self.go_to(x=0.0, y=0.0, z=0.8, yaw=0.0, duration=4.0)
-        #         time.sleep(4.0)
-        #     self.no_motion()
-            
-        return total_duration
 
     def start_trajectory(self, gesture, relative=True):
         """

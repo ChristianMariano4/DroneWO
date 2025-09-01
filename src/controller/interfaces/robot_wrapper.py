@@ -81,6 +81,10 @@ class RobotWrapper(ABC):
     def get_gesture_trajectory_mapping(self) -> dict:
         """Return the dictonary of gesture-trajectory mapping"""
         return self.gesture_trajectory_mapping
+    
+    @abstractmethod
+    def get_scf(self):
+        pass
         
     
     # ─────────────────────── STATIC PROPERTIES ───────────────────────

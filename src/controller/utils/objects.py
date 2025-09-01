@@ -30,6 +30,8 @@ FONT_SIZE = 1
 FONT_THICKNESS = 1
 TEXT_COLOR = (255, 0, 0) # Red color for object labels
 
+
+
 # ─────────────────────── PROCESS ENTRY POINT ───────────────────────
 
 def object_recognizer_function(stream_queue, result_queue, obj_detection_event):
