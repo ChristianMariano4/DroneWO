@@ -17,6 +17,10 @@ import csv
 import datetime
 import subprocess
 
+# ─────────────────────── TRAJECTORIES ───────────────────────
+
+TRAJ_FILE = "gesture_trajectories.json"
+
 # ─────────────────────── CSV UTILITIES ───────────────────────
 
 def save_to_csv(timed_waypoints, filename):

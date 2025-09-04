@@ -15,7 +15,9 @@ Key features:
 ───────────────────────────────────────────────────────────────
 """
 
+import json
 import math
+import os
 import sys
 import time
 import cv2
@@ -430,6 +432,9 @@ class CrazyflieWrapper(RobotWrapper):
         # Video streaming components
         self.ai_deck_client = None
 
+        # Re-load old trajectories (persistent memory)
+        self._load_trajectories()
+
     # ───── BASIC DRONE CONTROL ─────
     def get_scf(self):
         return self.scf
@@ -702,6 +707,21 @@ class CrazyflieWrapper(RobotWrapper):
     def set_is_flying(self, value):
         """Set the internal flag indicating whether the drone is flying."""
         self.is_flying = value
+
+
+
+    def _save_trajectories(self):
+        """Salva il mapping gesture -> traiettoria su file JSON."""
+        with open(utils.TRAJ_FILE, "w") as f:
+            json.dump(self.gesture_trajectory_mapping, f)
+
+    def _load_trajectories(self):
+        """Carica il mapping gesture -> traiettoria da file JSON, se esiste."""
+        if os.path.exists(utils.TRAJ_FILE):
+            with open(utils.TRAJ_FILE, "r") as f:
+                self.gesture_trajectory_mapping = json.load(f)
+        else:
+            self.gesture_trajectory_mapping = {}
     
     def create_new_trajectory(self, gesture, duration_s=15):
         """
@@ -716,6 +736,7 @@ class CrazyflieWrapper(RobotWrapper):
         print('uploading trajectory...')
         header, dataTraj = utils.import_csv('traj.csv')
         self.gesture_trajectory_mapping.update({gesture: dataTraj})
+        self._save_trajectories()
         print(f'DICTIONARY: {self.gesture_trajectory_mapping}')
         self.sound_effect(6)
 
