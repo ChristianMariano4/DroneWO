@@ -46,6 +46,7 @@ class RobotWrapper(ABC):
         self.running = True                     # Main control loop status flag
         self.connected = False                  # Whether the drone is currently connected
         self.gesture_trajectory_mapping = {}    # Maps gestures to recorded trajectories
+        self.object_to_point = {}               # Maps objects to point in 3D space
 
 
     # ─────────────────────── STATE ACCESSORS ───────────────────────
