@@ -177,7 +177,7 @@ def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, resu
                     drone.land(height=0.0, duration=4.5)
                     drone.set_is_flying(False)
                 time.sleep(6.0)
-                recDuration_s = 5
+                recDuration_s = 15
                 drone.create_new_trajectory(new_traj_gesture, recDuration_s) # call drone method
             else:
                 print('No gesture received')

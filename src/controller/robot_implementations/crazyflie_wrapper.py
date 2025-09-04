@@ -703,7 +703,7 @@ class CrazyflieWrapper(RobotWrapper):
         """Set the internal flag indicating whether the drone is flying."""
         self.is_flying = value
     
-    def create_new_trajectory(self, gesture, duration_s=5):
+    def create_new_trajectory(self, gesture, duration_s=15):
         """
         Record a new trajectory and associate it with a gesture.
 
