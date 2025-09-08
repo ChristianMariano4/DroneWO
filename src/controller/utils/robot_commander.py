@@ -177,7 +177,7 @@ def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, resu
                     drone.land(height=0.0, duration=4.5)
                     drone.set_is_flying(False)
                 time.sleep(6.0)
-                recDuration_s = 15
+                recDuration_s = 5
                 drone.create_new_trajectory(new_traj_gesture, recDuration_s) # call drone method
             else:
                 print('No gesture received')
@@ -608,7 +608,7 @@ def _define_obj_action_mapping(drone: RobotWrapper, gesture_command: Gestures, r
         print(time.time()-t)
 
         # Parameter1: read new gesture
-        timeout_duration = 5
+        timeout_duration = 2
         user_gesture = result_gesture_queue.get(timeout=timeout_duration)
 
         start_time = time.time()
