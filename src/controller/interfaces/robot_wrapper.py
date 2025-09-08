@@ -246,6 +246,17 @@ class RobotWrapper(ABC):
         """
         pass
 
+
+    @abstractmethod
+    def start_sequence_trajectory(self, input_list, relative=True):
+        """
+        Execute the trajectory mapped by given gesture.
+
+        :param gesture: The gesture of the trajectory to run.
+        :param relative: Whether to execute relative to current position.
+        """
+        pass
+
      # ─────────────────────── SPECIAL MOTIONS ───────────────────────
 
     @abstractmethod

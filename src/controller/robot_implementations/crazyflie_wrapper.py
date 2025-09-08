@@ -815,7 +815,7 @@ class CrazyflieWrapper(RobotWrapper):
         self.is_flying = True
         self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
         # Wait for trajectory to complete
-        time.sleep(duration + 1.0)  # Add buffer time
+        time.sleep(duration)  # Add buffer time
 
     
     def _run_sequence_and_search(self, trajectory_id, duration, obj_to_find, obj_detection_event, result_object_queue):
@@ -1001,6 +1001,25 @@ class CrazyflieWrapper(RobotWrapper):
         duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
         print('Done! duration: ', duration)
         self._run_sequence(trajectory_id=1, duration=duration)
+        return duration
+
+
+    def start_sequence_trajectory(self, input_sequence, relative=True):
+        """
+        Start the trajectory associated with a gesture.
+
+        :param gesture: Name of the gesture.
+        :return: Duration of the executed trajectory.
+        """
+        print('[BASIC_COMMANDS] Start trajectory command received')
+        for elem in input_sequence:
+            traj = self.gesture_trajectory_mapping.get(elem)
+            print(f"Trajectory mapped by {elem}")
+            trajectory_id = 1  # for now we overwrite the trajectory every time, so there is no more than 1 trajectory on the crazyflie
+            duration = self._upload_trajectory(trajectory_id, traj)  # duration=around 15s
+            print('Done! duration: ', duration)
+            self._run_sequence(trajectory_id=1, duration=duration)
+            time.sleep(1)
         return duration
 
     def reset_kalman_estimator(self):
