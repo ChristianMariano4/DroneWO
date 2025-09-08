@@ -22,6 +22,8 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 import threading
 
+from src.controller.interfaces.robot_wrapper import RobotWrapper
+
 # ─────────────────────── UI CONFIGURATION ───────────────────────
 
 MARGIN = 10  
@@ -34,7 +36,7 @@ TEXT_COLOR = (255, 0, 0) # Red color for object labels
 
 # ─────────────────────── PROCESS ENTRY POINT ───────────────────────
 
-def object_recognizer_function(stream_queue, result_queue, obj_detection_event):
+def object_recognizer_function(stream_queue, result_queue, obj_detection_event, drone):
     """
     Entrypoint for launching object recognition as a process/thread.
 
@@ -43,7 +45,7 @@ def object_recognizer_function(stream_queue, result_queue, obj_detection_event):
     :param obj_detection_event: Multiprocessing event to toggle detection.
     """
     model_path = "assets/ssd_mobilenet_v2_int8.tflite"
-    mp_object_recognizer = MediapipeObjectRecognizer(stream_queue, result_queue, obj_detection_event, model_path)
+    mp_object_recognizer = MediapipeObjectRecognizer(stream_queue, result_queue, obj_detection_event, model_path, drone)
     mp_object_recognizer.run()
 
 class MediapipeObjectRecognizer:
@@ -86,6 +88,7 @@ class MediapipeObjectRecognizer:
             score_threshold=0.5,
             result_callback=self.visualize_callback)
         self.detector = vision.ObjectDetector.create_from_options(self.options)
+
     
     def visualize_callback(self, result: vision.ObjectDetectorResult, output_image: mp.Image, timestamp_ms: int):
         """
@@ -95,6 +98,9 @@ class MediapipeObjectRecognizer:
         :param output_image: Processed output image (unused).
         :param timestamp_ms: Time of frame capture.
         """
+
+        not_wanted_objects = ["airplane", "tv", "person", "laptop", "Unknown", "train"]
+
         with self.detection_lock:  # ADDED: Thread safety
             self.latest_detection_result = result
             # if len(result.detections) > 0:
@@ -105,8 +111,12 @@ class MediapipeObjectRecognizer:
                 # print(f"[DEBUG] Event is active, queueing {len(result.detections)} detections immediately")
                 for detection in result.detections:
                     try:
-                        self.result_queue.put(detection, timeout=0.1)
+                        
                         category_name = detection.categories[0].category_name if detection.categories else "Unknown"
+                        if category_name not in not_wanted_objects:
+                            self.result_queue.put(detection, timeout=0.1)
+                            print(f"Object detected: {category_name}")
+
                         confidence = detection.categories[0].score if detection.categories else 0
                         # print(f"[DEBUG] Queued detection: {category_name} ({confidence:.2f})")
                     except Exception as e:
