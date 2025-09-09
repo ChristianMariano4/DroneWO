@@ -36,7 +36,7 @@ TEXT_COLOR = (255, 0, 0) # Red color for object labels
 
 # ─────────────────────── PROCESS ENTRY POINT ───────────────────────
 
-def object_recognizer_function(stream_queue, result_queue, obj_detection_event, drone):
+def object_recognizer_function(stream_queue, result_queue, obj_detection_event):
     """
     Entrypoint for launching object recognition as a process/thread.
 
@@ -45,7 +45,7 @@ def object_recognizer_function(stream_queue, result_queue, obj_detection_event, 
     :param obj_detection_event: Multiprocessing event to toggle detection.
     """
     model_path = "assets/ssd_mobilenet_v2_int8.tflite"
-    mp_object_recognizer = MediapipeObjectRecognizer(stream_queue, result_queue, obj_detection_event, model_path, drone)
+    mp_object_recognizer = MediapipeObjectRecognizer(stream_queue, result_queue, obj_detection_event, model_path)
     mp_object_recognizer.run()
 
 class MediapipeObjectRecognizer:
@@ -99,7 +99,7 @@ class MediapipeObjectRecognizer:
         :param timestamp_ms: Time of frame capture.
         """
 
-        not_wanted_objects = ["airplane", "tv", "person", "laptop", "Unknown", "train"]
+        not_wanted_objects = ["airplane", "tv", "person", "laptop", "Unknown", "train", "pizza", "bird"]
 
         with self.detection_lock:  # ADDED: Thread safety
             self.latest_detection_result = result

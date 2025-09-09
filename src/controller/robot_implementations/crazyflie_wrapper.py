@@ -426,7 +426,7 @@ class CrazyflieWrapper(RobotWrapper):
         self.stream_on = False
         self.connected = False
         # self.link_uri = 'radio://0/80/2M/E7E7E7E7E7'
-        self.link_uri = 'radio://0/40/2M/BADF00D000'
+        self.link_uri = 'radio://0/40/2M/BADF00D002'
         self.z_target = 0.5  # Default target height in meters
         
         # Video streaming components
@@ -815,7 +815,7 @@ class CrazyflieWrapper(RobotWrapper):
         self.is_flying = True
         self._start_trajectory(trajectory_id, time_scale=1.0, relative=True)
         # Wait for trajectory to complete
-        time.sleep(duration)  # Add buffer time
+        time.sleep(duration+1)  # Add buffer time
 
     
     def _run_sequence_and_search(self, trajectory_id, duration, obj_to_find, obj_detection_event, result_object_queue):

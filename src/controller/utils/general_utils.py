@@ -20,6 +20,9 @@ import subprocess
 # ─────────────────────── TRAJECTORIES ───────────────────────
 
 TRAJ_FILE = "gesture_trajectories.json"
+OBJ_TO_POINT_FILE = "objects_points.json"
+OBJ_TO_POINT_FILE_RELATIVE = "objects_points_relative.json"
+
 
 # ─────────────────────── CSV UTILITIES ───────────────────────
 
