@@ -426,7 +426,8 @@ class CrazyflieWrapper(RobotWrapper):
         self.stream_on = False
         self.connected = False
         # self.link_uri = 'radio://0/80/2M/E7E7E7E7E7'
-        self.link_uri = 'radio://0/40/2M/BADF00D002'
+        self.link_uri = 'radio://0/40/2M/BADF00D003'
+        # self.link_uri = 'radio://0/80/2M/BADCAFE005'
         self.z_target = 0.5  # Default target height in meters
         
         # Video streaming components

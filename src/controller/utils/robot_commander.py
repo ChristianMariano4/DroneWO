@@ -114,6 +114,25 @@ def start_mjpeg_server(drone: RobotWrapper, port=5000):
 def emit_sound(drone: RobotWrapper, value = 6):
     drone.sound_effect(value)
 
+
+# Mapping from object to point
+object_to_point_relative = {}
+
+def _save_points_relative():
+    """Salva il mapping gesture -> traiettoria su file JSON."""
+    global object_to_point_relative
+    with open(utils.OBJ_TO_POINT_FILE_RELATIVE, "w") as f:
+        json.dump(object_to_point_relative, f)
+
+def _load_points_relative():
+    """Carica il mapping gesture -> traiettoria da file JSON, se esiste."""
+    global object_to_point_relative
+    if os.path.exists(utils.OBJ_TO_POINT_FILE_RELATIVE):
+        with open(utils.OBJ_TO_POINT_FILE_RELATIVE, "r") as f:
+            object_to_point_relative = json.load(f)
+    else:
+        object_to_point_relative = {}
+
 def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, result_object_queue: Queue, obj_detection_event, gesture_command: Gestures=Gestures.NONE, object_command: str = None):
     """
     Handle gestures in BASIC_COMMANDS mode.
@@ -133,6 +152,12 @@ def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, resu
     #     translated_command = GesturesMapping.basic_translate_object(object_command)
     # else:
     #     return
+
+
+
+    global object_to_point_relative
+    if not object_to_point_relative:
+        _load_points_relative()
     
     translated_command = GesturesMapping.basic_translate_gesture(gesture_command)
 
@@ -152,99 +177,171 @@ def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, resu
         drone.set_is_flying(False)
 
     elif translated_command == Actions.RECORD_TRAJECTORY:
-        print('[BASIC_COMMANDS] Record trajectory command received')
-        print('Waiting for 1 parameter (gesture to associate to this new trajectory)...')
-        try:
-            #read new gesture to associate
-            emit_sound(drone)
+        # print('[BASIC_COMMANDS] Record trajectory command received')
+        # print('Waiting for 1 parameter (gesture to associate to this new trajectory)...')
+        # try:
+        #     #read new gesture to associate
+        #     emit_sound(drone)
 
-            ### OLD: mapping trajectory to gesture
-            # timeout_duration = 5
-            # start_time = time.time()
-            # new_traj_gesture = result_gesture_queue.get(timeout=timeout_duration)
-            # while (new_traj_gesture == Gestures.POINTING_UP or new_traj_gesture == Gestures.NONE or new_traj_gesture == Gestures.I_LOVE_YOU): #new gesture must be different than the command that takes it as parameter.
-            #     elapsed_time = time.time() - start_time
-            #     if elapsed_time > timeout_duration:
-            #         print("Gesture selection timed out!")
-            #         drone.no_motion()
-            #         new_traj_gesture = None
-            #         return
-            #     new_traj_gesture = result_gesture_queue.get(timeout=timeout_duration - elapsed_time)
+        #     ### OLD: mapping trajectory to gesture
+        #     # timeout_duration = 5
+        #     # start_time = time.time()
+        #     # new_traj_gesture = result_gesture_queue.get(timeout=timeout_duration)
+        #     # while (new_traj_gesture == Gestures.POINTING_UP or new_traj_gesture == Gestures.NONE or new_traj_gesture == Gestures.I_LOVE_YOU): #new gesture must be different than the command that takes it as parameter.
+        #     #     elapsed_time = time.time() - start_time
+        #     #     if elapsed_time > timeout_duration:
+        #     #         print("Gesture selection timed out!")
+        #     #         drone.no_motion()
+        #     #         new_traj_gesture = None
+        #     #         return
+        #     #     new_traj_gesture = result_gesture_queue.get(timeout=timeout_duration - elapsed_time)
 
-            print("Insert as parameter the object to be mapped to")
-            param_value = 3
-            drone.sound_effect(param_value)
-            time.sleep(1.0)
-            drone.sound_effect(param_value)
-            time.sleep(1.0)
-            param_value = 6
-            drone.sound_effect(param_value)
-            print(result_object_queue.qsize())
-            obj_detection_event.set()
-            print('Show the object to the camera... You have 3 seconds')
-            time.sleep(3) #the object must be show to the camera in 3 seconds.
-            obj_detection_event.clear()
-            print(result_object_queue.qsize())
-            detected_object_list = []
-            if result_object_queue.empty():
-                print('No object detected.')
-                # emit_sound(1) TODO
-                return
-            else:
-                while not result_object_queue.empty():
-                    detected_object_list.append(result_object_queue.get_nowait())
+        #     print("Insert as parameter the object to be mapped to")
+        #     param_value = 3
+        #     drone.sound_effect(param_value)
+        #     time.sleep(1.0)
+        #     drone.sound_effect(param_value)
+        #     time.sleep(1.0)
+        #     param_value = 6
+        #     drone.sound_effect(param_value)
+        #     print(result_object_queue.qsize())
+        #     obj_detection_event.set()
+        #     print('Show the object to the camera... You have 3 seconds')
+        #     time.sleep(3) #the object must be show to the camera in 3 seconds.
+        #     obj_detection_event.clear()
+        #     print(result_object_queue.qsize())
+        #     detected_object_list = []
+        #     if result_object_queue.empty():
+        #         print('No object detected.')
+        #         # emit_sound(1) TODO
+        #         return
+        #     else:
+        #         while not result_object_queue.empty():
+        #             detected_object_list.append(result_object_queue.get_nowait())
 
-                print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
-                selected_object = None
-                min_distance = float('inf')
+        #         print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
+        #         selected_object = None
+        #         min_distance = float('inf')
 
-                for detected_object in detected_object_list:
-                    # Calculate the center of the bounding box
-                    bbox_origin_x = detected_object.bounding_box.origin_x
-                    bbox_origin_y = detected_object.bounding_box.origin_y
-                    bbox_width = detected_object.bounding_box.width
-                    bbox_height = detected_object.bounding_box.height
+        #         for detected_object in detected_object_list:
+        #             # Calculate the center of the bounding box
+        #             bbox_origin_x = detected_object.bounding_box.origin_x
+        #             bbox_origin_y = detected_object.bounding_box.origin_y
+        #             bbox_width = detected_object.bounding_box.width
+        #             bbox_height = detected_object.bounding_box.height
                     
-                    center_bbox_x = bbox_origin_x + bbox_width / 2
-                    center_bbox_y = bbox_origin_y + bbox_height / 2
+        #             center_bbox_x = bbox_origin_x + bbox_width / 2
+        #             center_bbox_y = bbox_origin_y + bbox_height / 2
 
-                    # calculate distance from the center of the screen
-                    distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
-                    object_name = detected_object.categories[0].category_name
-                    print(f'Object {object_name}: Distance from the center: {distance}')
+        #             # calculate distance from the center of the screen
+        #             distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
+        #             object_name = detected_object.categories[0].category_name
+        #             print(f'Object {object_name}: Distance from the center: {distance}')
 
-                    # Check if this object is the closer to the center respect to the others
-                    if distance < min_distance:
-                        min_distance = distance
-                        selected_object = detected_object
+        #             # Check if this object is the closer to the center respect to the others
+        #             if distance < min_distance:
+        #                 min_distance = distance
+        #                 selected_object = detected_object
 
-            emit_sound(drone)
-            #record new trajectory
-            if selected_object:
-                dataTraj = []
-                print(f'New trajectory will be associated with this gesture: {object_name}')
+        #     emit_sound(drone)
+        #     #record new trajectory
+        #     if selected_object:
+        #         dataTraj = []
+        #         print(f'New trajectory will be associated with this gesture: {object_name}')
                 
-                if drone.get_move_enable() and drone.get_is_flying():
-                    drone.land(height=0.0, duration=4.5)
-                    drone.set_is_flying(False)
-                    time.sleep(6.0)
-                recDuration_s = 15
-                drone.create_new_trajectory(object_name, recDuration_s) # call drone method
-            else:
-                print('No object received')
-                drone.no_motion(duration=0.4)
+        #         if drone.get_move_enable() and drone.get_is_flying():
+        #             drone.land(height=0.0, duration=4.5)
+        #             drone.set_is_flying(False)
+        #             time.sleep(6.0)
+        #         recDuration_s = 15
+        #         drone.create_new_trajectory(object_name, recDuration_s) # call drone method
+        #     else:
+        #         print('No object received')
+        #         drone.no_motion(duration=0.4)
             
-        except Empty:
-            print("No gesture received in the given timeout period.")
-            drone.no_motion(duration=0.4)
+        # except Empty:
+        #     print("No gesture received in the given timeout period.")
+        #     drone.no_motion(duration=0.4)
 
-        time.sleep(3.0)
+        # time.sleep(3.0)
+
+        emit_sound(drone)
+
+        print("Insert as parameter the object")
+        param_value = 3
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        param_value = 6
+        drone.sound_effect(param_value)
+        print(result_object_queue.qsize())
+        obj_detection_event.set()
+        print('Show the object to the camera... You have 3 seconds')
+        time.sleep(3) #the object must be show to the camera in 2 seconds.
+        obj_detection_event.clear()
+        print(result_object_queue.qsize())
+        detected_object_list = []
+        if result_object_queue.empty():
+            print('No object detected.')
+            # emit_sound(1) TODO
+            return
+        else:
+            while not result_object_queue.empty():
+                detected_object_list.append(result_object_queue.get_nowait())
+
+            print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
+            selected_object = None
+            min_distance = float('inf')
+
+            for detected_object in detected_object_list:
+                # Calculate the center of the bounding box
+                bbox_origin_x = detected_object.bounding_box.origin_x
+                bbox_origin_y = detected_object.bounding_box.origin_y
+                bbox_width = detected_object.bounding_box.width
+                bbox_height = detected_object.bounding_box.height
+                
+                center_bbox_x = bbox_origin_x + bbox_width / 2
+                center_bbox_y = bbox_origin_y + bbox_height / 2
+
+                # calculate distance from the center of the screen
+                distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
+                object_name = detected_object.categories[0].category_name
+                print(f'Object {object_name}: Distance from the center: {distance}')
+
+                # Check if this object is the closer to the center respect to the others
+                if distance < min_distance:
+                    min_distance = distance
+                    selected_object = detected_object
+
+            if selected_object:
+                from cflib.crazyflie.log import LogConfig
+                from cflib.crazyflie.syncLogger import SyncLogger
+
+
+                lg_stab = LogConfig(name='Stabilizer', period_in_ms=500)
+                for v in ['x', 'y', 'z', 'yaw']:
+                    lg_stab.add_variable(f'stateEstimate.{v}', 'float')
+
+                with SyncLogger(drone.get_scf(), lg_stab) as logger:
+                    for log_entry in logger:
+                        _, data, _ = log_entry
+                        point = {
+                            'x': data['stateEstimate.x'],
+                            'y': data['stateEstimate.y'],
+                            'z': data['stateEstimate.z'],
+                            'yaw': data['stateEstimate.yaw']
+                        }
+                        # aggiunere point al dizionario e poi uscire dalla funzione
+                        object_to_point_relative.update({object_name: point})
+                        _save_points_relative()
+                        return # esce subito dopo il primo campione
 
     elif translated_command == Actions.START_TRAJECTORY:
-        emit_sound(drone)
-        print('[BASIC_COMMANDS] Start trajectory command received')
-        print('Waiting for some parameters (the trajectory you want to run)...')
-        try:
+        # emit_sound(drone)
+        # print('[BASIC_COMMANDS] Start trajectory command received')
+        # print('Waiting for some parameters (the trajectory you want to run)...')
+        # try:
         ### OLD: gestures mapped to traj
         #     #read new gesture to associate
         #     timeout_duration = 5
@@ -272,80 +369,161 @@ def handle_basic_commands(drone: RobotWrapper, result_gesture_queue: Queue, resu
         #     print("No gesture received in the given timeout period.")
         #     drone.no_motion(duration=0.4)
 
-            print("Insert as parameter the object to be mapped to")
-            param_value = 3
-            drone.sound_effect(param_value)
-            time.sleep(1.0)
-            drone.sound_effect(param_value)
-            time.sleep(1.0)
-            param_value = 6
-            drone.sound_effect(param_value)
-            print(result_object_queue.qsize())
-            obj_detection_event.set()
-            print('Show the object to the camera... You have 15 seconds')
-            time.sleep(3) #the object must be show to the camera in 2 seconds.
-            obj_detection_event.clear()
-            print(result_object_queue.qsize())
-            detected_object_list = []
-            detected_object_name_list = []
-            if result_object_queue.empty():
-                print('No object detected.')
-                # emit_sound(1) TODO
-                return
-            else:
-                while not result_object_queue.empty():
-                    detected_object_list.append(result_object_queue.get_nowait())
+        #     print("Insert as parameter the object to be mapped to")
+        #     param_value = 3
+        #     drone.sound_effect(param_value)
+        #     time.sleep(1.0)
+        #     drone.sound_effect(param_value)
+        #     time.sleep(1.0)
+        #     param_value = 6
+        #     drone.sound_effect(param_value)
+        #     print(result_object_queue.qsize())
+        #     obj_detection_event.set()
+        #     print('Show the object to the camera... You have 15 seconds')
+        #     time.sleep(3) #the object must be show to the camera in 2 seconds.
+        #     obj_detection_event.clear()
+        #     print(result_object_queue.qsize())
+        #     detected_object_list = []
+        #     detected_object_name_list = []
+        #     if result_object_queue.empty():
+        #         print('No object detected.')
+        #         # emit_sound(1) TODO
+        #         return
+        #     else:
+        #         while not result_object_queue.empty():
+        #             detected_object_list.append(result_object_queue.get_nowait())
 
-                print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
-                selected_object = None
-                min_distance = float('inf')
+        #         print(f'Number of object detected in the 2s interval : {result_object_queue.qsize()}')
+        #         selected_object = None
+        #         min_distance = float('inf')
 
-                for detected_object in detected_object_list:
+        #         for detected_object in detected_object_list:
                     
-                    # Calculate the center of the bounding box
-                    bbox_origin_x = detected_object.bounding_box.origin_x
-                    bbox_origin_y = detected_object.bounding_box.origin_y
-                    bbox_width = detected_object.bounding_box.width
-                    bbox_height = detected_object.bounding_box.height
+        #             # Calculate the center of the bounding box
+        #             bbox_origin_x = detected_object.bounding_box.origin_x
+        #             bbox_origin_y = detected_object.bounding_box.origin_y
+        #             bbox_width = detected_object.bounding_box.width
+        #             bbox_height = detected_object.bounding_box.height
                     
-                    center_bbox_x = bbox_origin_x + bbox_width / 2
-                    center_bbox_y = bbox_origin_y + bbox_height / 2
+        #             center_bbox_x = bbox_origin_x + bbox_width / 2
+        #             center_bbox_y = bbox_origin_y + bbox_height / 2
 
-                    # calculate distance from the center of the screen
-                    distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
-                    object_name = detected_object.categories[0].category_name
-                    print(f'Object {object_name}: Distance from the center: {distance}')
+        #             # calculate distance from the center of the screen
+        #             distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
+        #             object_name = detected_object.categories[0].category_name
+        #             print(f'Object {object_name}: Distance from the center: {distance}')
 
-                    # Check if this object is the closer to the center respect to the others
-                    if distance < min_distance:
-                        min_distance = distance
-                        selected_object = detected_object
+        #             # Check if this object is the closer to the center respect to the others
+        #             if distance < min_distance:
+        #                 min_distance = distance
+        #                 selected_object = detected_object
 
-            # detected_sequence = []
-            # last_object = None
+        #     # detected_sequence = []
+        #     # last_object = None
 
-            # for obj in detected_object_list:  # detection_stream = your system's outputs
-            #     object_name = obj.categories[0].category_name
-            #     if object_name != last_object:
-            #         print("Inside if")
-            #         if object_name in drone.get_gesture_trajectory_mapping():
-            #             detected_sequence.append(object_name)
-            #             last_object = object_name
-            #         else:
-            #             emit_sound(drone, 7)
-            #             return
+        #     # for obj in detected_object_list:  # detection_stream = your system's outputs
+        #     #     object_name = obj.categories[0].category_name
+        #     #     if object_name != last_object:
+        #     #         print("Inside if")
+        #     #         if object_name in drone.get_gesture_trajectory_mapping():
+        #     #             detected_sequence.append(object_name)
+        #     #             last_object = object_name
+        #     #         else:
+        #     #             emit_sound(drone, 7)
+        #     #             return
 
-            if object_name in drone.get_gesture_trajectory_mapping():
-                emit_sound(drone, 3)
-                duration = drone.start_trajectory(object_name) # call drone method
-                time.sleep(duration)
+        #     if object_name in drone.get_gesture_trajectory_mapping():
+        #         emit_sound(drone, 3)
+        #         duration = drone.start_trajectory(object_name) # call drone method
+        #         time.sleep(duration)
+        #     # else:
+        #     #     print('Invalid gesture. No corresponding trajectory associated')
+        #     #     drone.no_motion(duration=0.4)
+            
+        # except Empty:
+        #     print("No gesture received in the given timeout period.")
+        #     drone.no_motion(duration=0.4)
+
+        emit_sound(drone)
+
+        print("Insert as parameter the object")
+        param_value = 3
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        drone.sound_effect(param_value)
+        time.sleep(1.0)
+        param_value = 6
+        drone.sound_effect(param_value)
+        print(result_object_queue.qsize())
+        obj_detection_event.set()
+        print('Show the object to the camera... You have 60 seconds')
+        time.sleep(40) #the object must be show to the camera in 15 seconds.
+        obj_detection_event.clear()
+        print(result_object_queue.qsize())
+        detected_object_list = []
+        if result_object_queue.empty():
+            print('No object detected.')
+            # emit_sound(1) TODO
+            return
+        else:
+            while not result_object_queue.empty():
+                detected_object_list.append(result_object_queue.get_nowait())
+
+            print(f'Number of object detected in the 15s interval : {result_object_queue.qsize()}')
+            # selected_object = None
+            # min_distance = float('inf')
+
+            # for detected_object in detected_object_list:
+            #     # Calculate the center of the bounding box
+            #     bbox_origin_x = detected_object.bounding_box.origin_x
+            #     bbox_origin_y = detected_object.bounding_box.origin_y
+            #     bbox_width = detected_object.bounding_box.width
+            #     bbox_height = detected_object.bounding_box.height
+                
+            #     center_bbox_x = bbox_origin_x + bbox_width / 2
+            #     center_bbox_y = bbox_origin_y + bbox_height / 2
+
+            #     # calculate distance from the center of the screen
+            #     distance = math.sqrt((center_bbox_x - drone.get_CENTER_SCREEN_X()) ** 2 + (center_bbox_y - drone.get_CENTER_SCREEN_Y()) ** 2)
+            #     object_name = detected_object.categories[0].category_name
+            #     print(f'Object {object_name}: Distance from the center: {distance}')
+
+            #     # Check if this object is the closer to the center respect to the others
+            #     if distance < min_distance:
+            #         min_distance = distance
+            #         selected_object = detected_object
+
+            detected_sequence = []
+            last_object = None
+
+            for obj in detected_object_list:  # detection_stream = your system's outputs
+                object_name = obj.categories[0].category_name
+                if object_name != last_object:
+                    print("Inside if")
+                    if object_name in object_to_point_relative.keys():
+                        print(f"object {object_name} appended")
+                        detected_sequence.append(object_name)
+                        last_object = object_name
+                    else:
+                        emit_sound(drone, 7)
+                        print(f"object {object_name} not mapped to any point")
+
+            # if object_name in drone.get_gesture_trajectory_mapping():
+            #     emit_sound(drone, 3)
+            #     duration = drone.start_trajectory(object_name) # call drone method
+            #     time.sleep(duration)
             # else:
             #     print('Invalid gesture. No corresponding trajectory associated')
             #     drone.no_motion(duration=0.4)
-            
-        except Empty:
-            print("No gesture received in the given timeout period.")
-            drone.no_motion(duration=0.4)
+
+
+            for object_name in detected_sequence:
+                point = object_to_point_relative.get(object_name)
+                if point:
+                    drone.go_to(point.get('x'), point.get('y'), point.get('z'), 0, 1.0, False)
+                    time.sleep(3)
+                else:
+                    print(f"No point defined for {object_name} object")
 
     elif translated_command == Actions.VICTORY:
         print('[BASIC_COMMANDS] Victory gesture received')
