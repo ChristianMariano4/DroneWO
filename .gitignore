@@ -50,3 +50,10 @@ Thumbs.db
 
 # Python env
 .venv/*
+
+cache/*
+my_timed_waypoints_yaw.csv
+traj.csv
+objects_points.json
+gesture_trajectories.json
+objects_points_relative.json
